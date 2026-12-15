@@ -339,3 +339,16 @@ body[data-zen="true"] .wheel-stage-host { width: min(500px, 92vw); }
   border-radius: var(--iqa-pill); box-shadow: var(--iqa-shadow-float); backdrop-filter: blur(14px);
 }
 .zen-setlist-hud[hidden] { display: none; }
+
+/* v2.0.0 — Split-Button Atelier, Dinamica 3 Niveis & Bottom Sheet Mobile */
+.audio-split-capsule { display: inline-flex; align-items: stretch; }
+.atelier-primary-pill.is-split-left { border-start-end-radius: 0; border-end-end-radius: 0; padding-inline-end: 12px; }
+.atelier-primary-pill.is-split-right { border-start-start-radius: 0; border-end-start-radius: 0; border-inline-start: 1px solid rgba(20, 17, 12, 0.25); padding: 8px 10px; }
+.split-audio-pop { width: min(300px, 88vw); }
+.matrix-cell { font-size: 0.72rem; font-weight: 800; color: #14110c; display: inline-flex; align-items: center; justify-content: center; }
+.matrix-cell.is-lvl-1 { background: color-mix(in srgb, var(--iqa-accent) 42%, var(--iqa-bg)); border-color: color-mix(in srgb, var(--iqa-accent) 60%, transparent); color: var(--iqa-text); }
+.matrix-cell.is-lvl-2 { background: var(--iqa-accent); border-color: var(--iqa-accent); }
+.matrix-cell.is-lvl-3 { background: color-mix(in srgb, var(--iqa-accent) 82%, #ffffff 18%); border-color: #ffffff; box-shadow: 0 0 8px color-mix(in srgb, var(--iqa-accent) 55%, transparent); }
+@media (max-width: 720px) {
+  .floating-popover { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100vw; max-height: 78dvh; border-bottom-left-radius: 0; border-bottom-right-radius: 0; overflow-y: auto; }
+}

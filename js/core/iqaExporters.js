@@ -38,16 +38,19 @@ export function buildGrooveMidiBytes({ steps, bpm = 96, drumMatrix = {}, repeats
     const tick = s * stepTicks;
     const tok = safeSteps[s % safeSteps.length];
     /** @type {Set<number>} */
-    const notesAtStep = new Set();
-    if (tok === 'DUM' || tok === 'TAK' || tok === 'KA') notesAtStep.add(strokeMidi[tok]);
+    const velMap = { 1: 62, 2: 98, 3: 124 };
+    /** @type {Map<number, number>} */
+    const notesAtStep = new Map();
+    if (tok === 'DUM' || tok === 'TAK' || tok === 'KA') notesAtStep.set(strokeMidi[tok], tok === 'DUM' ? 116 : 96);
 
     for (const pad of DRUM_PADS) {
       const row = drumMatrix?.[pad.id];
-      if (Array.isArray(row) && row[s % row.length]) notesAtStep.add(pad.midi);
+      const lvl = Array.isArray(row) ? (Number(row[s % row.length]) || 0) : 0;
+      if (lvl > 0) notesAtStep.set(pad.midi, Math.max(notesAtStep.get(pad.midi) || 0, velMap[/** @type {1|2|3} */ (lvl)] || 96));
     }
 
-    for (const note of notesAtStep) {
-      events.push({ tick, bytes: [0x99, note & 0x7f, 104] });
+    for (const [note, vel] of notesAtStep.entries()) {
+      events.push({ tick, bytes: [0x99, note & 0x7f, vel] });
       events.push({ tick: tick + Math.round(stepTicks * 0.45), bytes: [0x89, note & 0x7f, 0] });
     }
   }

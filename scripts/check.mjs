@@ -18,7 +18,7 @@ function walkJs(dir, acc = []) {
   return acc;
 }
 
-console.log('=== Check: Sayr Iqa Studio & DrumLab (v1.9.0) ===');
+console.log('=== Check: Sayr Iqa Studio & DrumLab (v2.1.0) ===');
 const jsFiles = [...walkJs(path.join(ROOT, 'js')), path.join(ROOT, 'sw.js')];
 for (const f of jsFiles) {
   execFileSync(process.execPath, ['--check', f], { stdio: 'inherit' });
@@ -78,11 +78,17 @@ const mat = engMod.createEmptyDrumMatrix(10);
 assert.equal(Object.keys(mat).length, 8);
 assert.equal(mat.dum.length, 10);
 const eng = engMod.createDrumLabEngine();
-assert.equal(eng.toggleMatrixCell('kick', 0), true);
+assert.equal(eng.toggleMatrixCell('kick', 0), 2);
+assert.equal(eng.toggleMatrixCell('kick', 0), 3);
+assert.equal(eng.toggleMatrixCell('kick', 0), 1);
+assert.equal(eng.toggleMatrixCell('kick', 0), 0);
+assert.equal(engMod.SOUND_KITS.length, 4);
+assert.equal(eng.setSoundKit('drumlab_808'), 'drumlab_808');
+assert.equal(eng.setCountIn(true), true);
 eng.updateVoiceSetting('kick', { muted: true, pitch: 1.2 });
 assert.equal(eng.getVoiceSettings().kick.muted, true);
 assert.equal(eng.setMasterPreset('WARM_WOOD'), 'WARM_WOOD');
-console.log('  ✓ Fase 1 (v1.9.0): Drum Matrix 8 pistas, Mute/Solo/Pitch e Master FX OK');
+console.log('  ✓ Fase 1 (v2.1.0): Drum Matrix 8 pistas, Mute/Solo/Pitch e Master FX OK');
 const expMod = await import('file://' + path.join(ROOT, 'js/core/iqaExporters.js'));
 const midiBytes = expMod.buildGrooveMidiBytes({ steps: ['DUM', 'TAK', 'ES', 'KA'], bpm: 100 });
 assert.equal(String.fromCharCode(midiBytes[0], midiBytes[1], midiBytes[2], midiBytes[3]), 'MThd');
@@ -96,5 +102,5 @@ const assign = cod2.buildIqaAssignmentPack({ state: { rhythmId: 'iqa_aqsaq', bpm
 const rep = cod2.buildIqaStudentReportPack({ state: { rhythmId: 'iqa_aqsaq', bpm: 112 }, studentName: 'Ana', srsMap: {} });
 assert.equal(assign.kind, 'teacher-assignment');
 assert.equal(rep.kind, 'student-report');
-console.log('  ✓ Onda P2 (v1.9.0): MIDI SMF .mid, Setlist/Pedal BT & .sayrpack Professor/Aluno OK');
-console.log('\n✅ Sayr Iqa Studio & DrumLab (v1.9.0) 100% verificado!');
+console.log('  ✓ Onda P2 (v2.1.0): MIDI SMF .mid, Setlist/Pedal BT & .sayrpack Professor/Aluno OK');
+console.log('\n✅ Sayr Iqa Studio & DrumLab (v2.1.0) 100% verificado!');

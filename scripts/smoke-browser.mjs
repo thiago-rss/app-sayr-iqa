@@ -142,7 +142,17 @@ try {
       const helpOpen = Boolean(document.getElementById('iqa-help-modal'));
       document.getElementById('btn-close-help-modal')?.click();
       const helpClosed = !document.getElementById('iqa-help-modal');
-      return { wheelNodes, matrixRows, lessons, themes, sculpts, rtlDoc, wheelLtr, palOpen, palItems, palClosed, zenWorks: zenOn && zenOff, cbOn, deckCol, helpWorks: helpOpen && helpClosed };
+      document.querySelector('[data-cmd-pop="cycle"]')?.click();
+      const cyclePopOpen = !document.getElementById('cmd-pop-cycle')?.hidden;
+      const popRhyOpts = document.getElementById('sel-pop-rhythm')?.options?.length || 0;
+      document.querySelector('[data-cmd-pop="cycle"]')?.click();
+      const cyclePopClosed = Boolean(document.getElementById('cmd-pop-cycle')?.hidden);
+      document.getElementById('btn-play-split-caret')?.click();
+      const splitOpen = !document.getElementById('audio-split-popover')?.hidden;
+      const kitsCount = document.getElementById('sel-sound-kit')?.options?.length || 0;
+      const hasHand60 = Boolean(document.getElementById('wheel-hand-group'));
+      document.getElementById('btn-play-split-caret')?.click();
+      return { wheelNodes, matrixRows, lessons, themes, sculpts, rtlDoc, wheelLtr, palOpen, palItems, palClosed, zenWorks: zenOn && zenOff, cbOn, deckCol, helpWorks: helpOpen && helpClosed, splitKitOk: splitOpen && kitsCount === 4 && hasHand60, cyclePopOk: cyclePopOpen && popRhyOpts >= 19 && cyclePopClosed };
     })()`
   });
 
@@ -156,7 +166,7 @@ try {
   assert.equal(v.rtlDoc, true, 'Arabe deve ativar dir=rtl');
   assert.equal(v.wheelLtr, true, 'Roda 360 deve permanecer dir=ltr');
   assert.equal(v.palOpen && v.palItems >= 15 && v.palClosed, true, 'Paleta Cmd+K deve abrir, listar itens e fechar com Esc');
-  assert.equal(v.zenWorks && v.cbOn && v.deckCol && v.helpWorks, true, 'Onda P1 (Zen/Daltonismo/Deck/Ajuda) falhou: ' + JSON.stringify(v));
+  assert.equal(v.zenWorks && v.cbOn && v.deckCol && v.helpWorks && v.splitKitOk && v.cyclePopOk, true, 'Onda P1 (Zen/Daltonismo/Deck/Ajuda) falhou: ' + JSON.stringify(v));
   console.log('  ✓ Desktop 1366×840: Roda 360°, 8 pistas, 16×16, Árabe RTL, ⌘K, Zen, Daltonismo, Deck & Modal ? OK');
 
   // Mobile 390×844 sem overflow horizontal

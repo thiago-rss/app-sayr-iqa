@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta name="theme-color" content="#110e0b" />
-  <title>Sayr Iqa' Studio &amp; DrumLab (v1.9.0)</title>
+  <title>Sayr Iqa' Studio &amp; DrumLab (v2.1.0)</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles/iqa-drumlab.css" />
 </head>
@@ -28,10 +28,24 @@
       </div>
 
       <div class="atelier-top-actions">
-        <button type="button" id="btn-play-stop" class="atelier-primary-pill">
-          <span id="ico-play-stop" class="btn-ico-slot"></span>
-          <span id="lbl-play-stop">Tocar</span>
-        </button>
+        <div class="popover-anchor audio-split-capsule">
+          <button type="button" id="btn-play-stop" class="atelier-primary-pill is-split-left">
+            <span id="ico-play-stop" class="btn-ico-slot"></span>
+            <span id="lbl-play-stop">Tocar</span>
+          </button>
+          <button type="button" id="btn-play-split-caret" class="atelier-primary-pill is-split-right" aria-haspopup="true" aria-expanded="false" title="Opções de Áudio, Kit & Count-in" aria-label="Opções de Áudio">▾</button>
+          <div id="audio-split-popover" class="floating-popover split-audio-pop" role="dialog" aria-label="Áudio e Kits" hidden>
+            <div class="pop-section-lbl">Kit Tímbrico (4)</div>
+            <select id="sel-sound-kit" class="iqa-select" aria-label="Kit Tímbrico"></select>
+            <label class="iqa-row"><input type="checkbox" id="chk-count-in" /><span>Count-in (4 pulsos antes)</span></label>
+            <div class="pop-divider"></div>
+            <div class="iqa-row">
+              <button type="button" id="btn-split-drone" class="iqa-chip">Drone Modal</button>
+              <button type="button" id="btn-split-break" class="iqa-chip">Pausa para Solo</button>
+              <button type="button" id="btn-split-panic" class="iqa-chip">Panic (Esc)</button>
+            </div>
+          </div>
+        </div>
 
         <button type="button" id="btn-open-palette" class="atelier-icon-btn" title="Busca Rápida (Cmd+K)" aria-label="Comandos"></button>
 
@@ -93,7 +107,7 @@
       <nav class="atelier-cmd-bar" aria-label="Barra de Comando do Estúdio">
         <button type="button" class="atelier-cmd-seg" data-cmd-pop="cycle">
           <span class="atelier-cmd-text">
-            <span id="kicker-cmd-cycle" class="atelier-cmd-kicker">Ciclo &amp; Cultura</span>
+            <span id="kicker-cmd-cycle" class="atelier-cmd-kicker">Ritmo &amp; Estilo</span>
             <span id="cmd-val-cycle" class="atelier-cmd-val">Maqsum · 4/4</span>
           </span>
           <span class="atelier-cmd-caret">▾</span>
@@ -107,14 +121,14 @@
         </button>
         <button type="button" class="atelier-cmd-seg" data-cmd-pop="ornament">
           <span class="atelier-cmd-text">
-            <span id="kicker-cmd-ornament" class="atelier-cmd-kicker">Zakhrafa &amp; Poli</span>
+            <span id="kicker-cmd-ornament" class="atelier-cmd-kicker">Variações &amp; Poli</span>
             <span id="cmd-val-ornament" class="atelier-cmd-val">25% · Off</span>
           </span>
           <span class="atelier-cmd-caret">▾</span>
         </button>
         <button type="button" class="atelier-cmd-seg" data-cmd-pop="taqsim">
           <span class="atelier-cmd-text">
-            <span id="kicker-cmd-taqsim" class="atelier-cmd-kicker">Taqsim &amp; Drone</span>
+            <span id="kicker-cmd-taqsim" class="atelier-cmd-kicker">Drone &amp; Improviso</span>
             <span id="cmd-val-taqsim" class="atelier-cmd-val">Rast · OFF</span>
           </span>
           <span class="atelier-cmd-caret">▾</span>
@@ -122,6 +136,12 @@
       </nav>
 
       <!-- Popovers Ancorados sob a Cápsula -->
+      <div id="cmd-pop-cycle" class="cmd-floating-pop" hidden>
+        <div class="pop-head"><strong>Ritmo &amp; Estilo</strong><button type="button" id="btn-pop-open-catalog" class="iqa-chip">Ver Catálogo Completo</button></div>
+        <label class="pop-field"><span>Estilo / Região</span><select id="sel-pop-culture" class="iqa-select"></select></label>
+        <label class="pop-field"><span>Ritmo Ativo (19)</span><select id="sel-pop-rhythm" class="iqa-select"></select></label>
+      </div>
+
       <div id="cmd-pop-tempo" class="cmd-floating-pop" hidden dir="ltr">
         <div class="pop-head"><strong id="val-bpm">96 BPM</strong><div class="iqa-row"><button type="button" id="btn-tap" class="iqa-chip">Tap Tempo</button><button type="button" id="btn-panic" class="iqa-chip">Panic (Esc)</button></div></div>
         <input type="range" id="inp-bpm" min="40" max="220" value="96" class="full-slider" />
@@ -144,11 +164,11 @@
         </div>
         <div class="pop-row-2">
           <select id="sel-drone-root" class="iqa-select"></select>
-          <label class="iqa-row"><input type="checkbox" id="chk-drone-ghammaz" checked /><span>Ghammaz (5ª)</span></label>
+          <label class="iqa-row"><input type="checkbox" id="chk-drone-ghammaz" checked /><span>Incluir 5ª (Quinta)</span></label>
         </div>
         <div class="pop-row-2">
           <label class="pop-field"><span>Volume Drone</span><input type="range" id="inp-drone-vol" min="0.02" max="0.55" step="0.02" value="0.2" /></label>
-          <label class="pop-field"><span>Volume Iqa'</span><input type="range" id="inp-iqa-vol" min="0.1" max="1.2" step="0.05" value="0.9" /></label>
+          <label class="pop-field"><span>Volume Ritmo</span><input type="range" id="inp-iqa-vol" min="0.1" max="1.2" step="0.05" value="0.9" /></label>
         </div>
       </div>
     </div>
@@ -211,6 +231,8 @@
               <button type="button" id="btn-mic-toggle" class="iqa-btn is-primary">Ativar Microfone</button>
               <div id="onset-readout" class="onset-badge" dir="ltr">Aguardando ataques percussivos...</div>
               <label class="iqa-row"><span>Sens</span><input type="range" id="inp-mic-sens" min="0.004" max="0.05" step="0.002" value="0.012" /></label>
+              <button type="button" id="btn-cal-noise" class="iqa-btn">Auto-Calibrar Ruído</button>
+              <button type="button" id="btn-call-resp" class="iqa-btn">Ouça e Repita: OFF</button>
               <button type="button" id="btn-onset-reset" class="iqa-btn">Reset</button>
             </div>
             <div class="onset-meter-wrap" dir="ltr">
@@ -218,6 +240,7 @@
               <div class="onset-meter-track"><div class="onset-meter-center"></div><div id="onset-meter-pointer" class="onset-meter-pointer"></div></div>
               <span>LATE</span>
             </div>
+            <div id="call-resp-banner" class="onset-badge" style="margin-top:10px" hidden>Modo Ouça e Repita pronto</div>
           </div>
         </div>
 
@@ -253,7 +276,7 @@
       </div>
     </section>
 
-    <footer id="iqa-footer" class="iqa-footer">Sayr Iqa' Studio &amp; DrumLab v1.9.0</footer>
+    <footer id="iqa-footer" class="iqa-footer">Sayr Iqa' Studio &amp; DrumLab v2.1.0</footer>
   </div>
   <script type="module" src="./js/main.js"></script>
 </body>

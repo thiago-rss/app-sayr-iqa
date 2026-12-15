@@ -107,7 +107,17 @@ export function buildSculpturalBackdropGroup(sculptForm, cx = 200, cy = 200) {
   return g;
 }
 
-export function renderRhythmWheel360(host, { steps, activeStep, polySteps = [], activePolyStep = -1, sculptForm = 'arabesque', onToggleStep }) {
+export function updateWheelPlayheadAngle(host, phase01, visible = true) {
+  const hand = host?.querySelector('#wheel-hand-group');
+  if (!hand) return;
+  hand.setAttribute('opacity', visible ? '1' : '0');
+  if (visible) {
+    const deg = ((Number(phase01) || 0) * 360).toFixed(2);
+    hand.setAttribute('transform', 'rotate(' + deg + ' 200 200)');
+  }
+}
+
+export function renderRhythmWheel360(host, { steps, activeStep, polySteps = [], activePolyStep = -1, sculptForm = 'arabesque', countInBeat = 0, onToggleStep }) {
   if (!host) return;
   const n = Math.max(1, steps.length);
   const cx = 200;
@@ -156,14 +166,14 @@ export function renderRhythmWheel360(host, { steps, activeStep, polySteps = [], 
     svg.append(svgEl('circle', { cx, cy, r: rPoly, class: 'wheel-ring-poly' }));
   }
 
-  // Ponteiro angular luminoso
-  if (activeStep >= 0) {
-    const ang = ((activeStep % n) / n) * Math.PI * 2 - Math.PI / 2;
-    const tx = cx + Math.cos(ang) * rMain;
-    const ty = cy + Math.sin(ang) * rMain;
-    svg.append(svgEl('line', { x1: cx, y1: cy, x2: tx.toFixed(1), y2: ty.toFixed(1), class: 'wheel-hand' }));
-    svg.append(svgEl('circle', { cx: tx.toFixed(1), cy: ty.toFixed(1), r: 28, class: 'wheel-pulse-halo' }));
-  }
+  // Ponteiro angular contínuo 60 fps (rotacionado via requestAnimationFrame sem reconstruir SVG)
+  const initDeg = activeStep >= 0 ? (((activeStep % n) / n) * 360).toFixed(2) : '0';
+  const handG = svgEl('g', { id: 'wheel-hand-group', transform: 'rotate(' + initDeg + ' 200 200)', opacity: activeStep >= 0 ? '1' : '0' });
+  handG.append(
+    svgEl('line', { x1: cx, y1: cy, x2: cx, y2: cy - rMain, class: 'wheel-hand' }),
+    svgEl('circle', { cx, cy: cy - rMain, r: 26, class: 'wheel-pulse-halo' })
+  );
+  svg.append(handG);
 
   // Nós de joalheria em 3 camadas (Dum / Tak / Ka / Es)
   steps.forEach((raw, idx) => {
@@ -212,7 +222,7 @@ export function renderRhythmWheel360(host, { steps, activeStep, polySteps = [], 
 
   // Mostrador central editorial
   const centerLbl = svgEl('text', { x: cx, y: cy - 3, 'text-anchor': 'middle', class: 'wheel-center-main' });
-  centerLbl.textContent = polySteps.length > 0 ? (n + ':' + polySteps.length) : (n + ' / ' + steps.filter((s) => s !== 'ES').length);
+  centerLbl.textContent = countInBeat > 0 ? ('COUNT ' + countInBeat) : (polySteps.length > 0 ? (n + ':' + polySteps.length) : (n + ' / ' + steps.filter((s) => s !== 'ES').length));
   const subLbl = svgEl('text', { x: cx, y: cy + 16, 'text-anchor': 'middle', class: 'wheel-center-sub' });
   subLbl.textContent = polySteps.length > 0 ? ('LCM ' + lcmInt(n, polySteps.length)) : sculptForm.toUpperCase();
   svg.append(centerLbl, subLbl);

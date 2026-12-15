@@ -7,10 +7,10 @@ import { RHYTHM_LESSONS, evaluateOnsetDeviation } from './core/rhythmLessons.js'
 import { createOnsetTelemetry } from './core/onsetTelemetry.js';
 import { loadRhythmSrsMap, recordRhythmLessonResult, getDueRhythmReviews } from './core/rhythmSrsStore.js';
 import { loadCustomCycles, saveCustomCycle, deleteCustomCycle } from './core/customCyclesStore.js';
-import { MASTER_FX_PRESETS } from './audio/audioSignalChain.js';
-import { createDrumLabEngine, DRUM_PADS } from './audio/drumLabEngine.js';
+import { MASTER_FX_PRESETS, runLiveNoiseFloorCalibration } from './audio/audioSignalChain.js';
+import { createDrumLabEngine, DRUM_PADS, SOUND_KITS } from './audio/drumLabEngine.js';
 import { attachOnsetWorklet } from './audio/workletOnsetBridge.js';
-import { renderRhythmWheel360 } from './ui/rhythmWheel360View.js';
+import { renderRhythmWheel360, updateWheelPlayheadAngle } from './ui/rhythmWheel360View.js';
 import { renderDrumMatrixView } from './ui/drumMatrixView.js';
 import { renderBrandMedallion, createMotifBadgeSvg } from './ui/atelierBrandMedallion.js';
 import { createAtelierIcon } from './ui/atelierIcons.js';
@@ -60,6 +60,10 @@ const state = {
   deckCollapsed: false,
   setlist: loadStageSetlist(),
   setlistIdx: 0,
+  countInBeat: 0,
+  callRespActive: false,
+  callRespPhase: 'CALL',
+  callRespCycleIdx: 0,
   colorblind: (typeof window !== 'undefined' && window.localStorage?.getItem('sayr_iqa_colorblind_v1') === '1')
 };
 const telemetry = createOnsetTelemetry(24);
@@ -77,9 +81,22 @@ function el(tag, cls, text) {
 }
 
 const engine = createDrumLabEngine({
-  onStep(idx, _total, _tok, polyIdx) {
+  onStep(idx, _total, _tok, polyIdx, countInBeat = 0) {
+    if (state.callRespActive && idx === 0 && countInBeat === 0) {
+      state.callRespCycleIdx += 1;
+      state.callRespPhase = state.callRespCycleIdx % 2 === 1 ? 'CALL' : 'RESPONSE';
+      engine.setTaqsimBreak(state.callRespPhase === 'RESPONSE');
+      const crBanner = document.getElementById('call-resp-banner');
+      if (crBanner) {
+        crBanner.hidden = false;
+        crBanner.textContent = state.callRespPhase === 'CALL'
+          ? 'OUÇA o ciclo de referência...'
+          : 'SUA VEZ! Repita no microfone ou nos pads (1–8)';
+      }
+    }
     state.activeStep = idx;
     state.activePolyStep = polyIdx;
+    state.countInBeat = countInBeat;
     renderWheel();
     renderMatrix();
   },
@@ -142,6 +159,7 @@ function renderWheel() {
     polySteps: getActivePolySteps(),
     activePolyStep: state.activePolyStep,
     sculptForm: state.sculptForm,
+    countInBeat: state.countInBeat,
     onToggleStep(idx) {
       const cur = normalizeStroke(state.steps[idx]);
       const next = STROKE_CYCLE[(STROKE_CYCLE.indexOf(cur) + 1) % STROKE_CYCLE.length];
@@ -324,10 +342,10 @@ function renderAll() {
   setText('mic-heading', c.micOnsetTitle);
   setText('lessons-heading', c.lessonsTitle);
   setText('btn-drone-toggle', engine.isDroneActive() ? (c.droneToggle + ': ON') : (c.droneToggle + ': OFF'));
-  setText('btn-taqsim-break', engine.isTaqsimBreak() ? (isPt ? "Retomar Iqa' (Fade In)" : "Resume Iqa' (Fade In)") : (isPt ? 'Pausa Taqsim (Fade Out)' : 'Taqsim Break (Fade Out)'));
+  setText('btn-taqsim-break', engine.isTaqsimBreak() ? (isPt ? 'Retomar Ritmo (Fade In)' : 'Resume Rhythm (Fade In)') : (isPt ? 'Pausa para Solo (Fade Out)' : 'Solo Break (Fade Out)'));
   setText('btn-mic-toggle', state.micActive ? c.micStop : c.micStart);
   setText('onset-readout', state.lastOnsetText || c.onsetIdle);
-  setText('iqa-footer', c.footer.replace(/v1\.\d+\.\d+/, 'v1.9.0'));
+  setText('iqa-footer', c.footer.replace(/v1\.\d+\.\d+/, 'v2.1.0'));
   setText('kicker-cmd-cycle', c.cmdCycle);
   setText('kicker-cmd-tempo', c.cmdTempo);
   setText('kicker-cmd-ornament', c.cmdOrnament);
@@ -526,6 +544,20 @@ function renderAll() {
   renderWheel();
   renderCycleEditor();
   renderMatrix();
+  const selPopRhy = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-pop-rhythm'));
+  if (selPopRhy) {
+    const frag = document.createDocumentFragment();
+    RHYTHM_CATALOG.filter((r) => state.regionFilter === 'all' || r.region === state.regionFilter).forEach((item) => {
+      const o = document.createElement('option');
+      o.value = item.id;
+      o.textContent = isPt ? item.namePt : item.nameEn;
+      frag.append(o);
+    });
+    selPopRhy.replaceChildren(frag);
+    if ([...selPopRhy.options].some((o) => o.value === state.rhythmId)) selPopRhy.value = state.rhythmId;
+  }
+  const crBtn = document.getElementById('btn-call-resp');
+  if (crBtn) crBtn.textContent = state.callRespActive ? 'Ouça e Repita: ON' : 'Ouça e Repita: OFF';
 }
 
 function hydrateControls() {
@@ -647,7 +679,41 @@ function hydrateControls() {
     }
   });
 
-  document.getElementById('btn-play-stop')?.addEventListener('click', () => { engine.toggle(); renderAll(); });
+  document.getElementById('btn-play-stop')?.addEventListener('click', () => { engine.toggle(); ensureWheelRaf(); renderAll(); });
+  btnSplitPop?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    const willOpen = Boolean(splitPop?.hidden);
+    closePopovers();
+    if (splitPop && willOpen) { splitPop.hidden = false; btnSplitPop.setAttribute('aria-expanded', 'true'); }
+  });
+  const selKit = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-sound-kit'));
+  if (selKit) {
+    SOUND_KITS.forEach((k) => {
+      const o = document.createElement('option');
+      o.value = k.id;
+      o.textContent = k.labelPt;
+      selKit.append(o);
+    });
+    selKit.value = engine.getSoundKitId();
+    selKit.addEventListener('change', () => engine.setSoundKit(selKit.value));
+  }
+  document.getElementById('chk-count-in')?.addEventListener('change', (ev) => {
+    engine.setCountIn(/** @type {HTMLInputElement} */ (ev.target).checked);
+  });
+  document.getElementById('btn-split-drone')?.addEventListener('click', () => {
+    const m = getActiveTaqsimMaqam();
+    engine.toggleDrone(m.qararHz, m.ghammazHz, state.droneIncludeGhammaz);
+    renderAll();
+  });
+  document.getElementById('btn-split-break')?.addEventListener('click', () => {
+    engine.setTaqsimBreak(!engine.isTaqsimBreak());
+    renderAll();
+  });
+  document.getElementById('btn-split-panic')?.addEventListener('click', () => {
+    engine.panicStop();
+    closePopovers();
+    renderAll();
+  });
   document.getElementById('btn-tap')?.addEventListener('click', () => { state.bpm = engine.tapTempo(); renderAll(); });
   document.getElementById('btn-panic')?.addEventListener('click', () => { engine.panicStop(); renderAll(); });
   document.getElementById('btn-midi-connect')?.addEventListener('click', async () => {
@@ -706,6 +772,74 @@ function hydrateControls() {
     state.micSensitivity = Number(/** @type {HTMLInputElement} */ (ev.target).value) || 0.012;
     onsetHandle?.updateConfig?.({ minEnergy: state.micSensitivity });
   });
+  const selPopCult = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-pop-culture'));
+  if (selPopCult) {
+    CULTURAL_REGIONS.forEach((r) => {
+      const o = document.createElement('option');
+      o.value = r.id;
+      o.textContent = r.labelPt;
+      selPopCult.append(o);
+    });
+    selPopCult.value = state.regionFilter;
+    selPopCult.addEventListener('change', () => {
+      state.regionFilter = selPopCult.value;
+      const mainSel = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-culture'));
+      if (mainSel) mainSel.value = state.regionFilter;
+      renderAll();
+    });
+  }
+  document.getElementById('sel-pop-rhythm')?.addEventListener('change', (ev) => {
+    const item = getRhythmById(/** @type {HTMLSelectElement} */ (ev.target).value);
+    state.rhythmId = item.id;
+    state.steps = [...item.steps];
+    state.bpm = item.defaultBpm;
+    engine.setSteps(state.steps);
+    engine.setBpm(state.bpm);
+    renderAll();
+  });
+  document.getElementById('btn-pop-open-catalog')?.addEventListener('click', () => {
+    closePopovers();
+    state.deckCollapsed = false;
+    /** @type {HTMLButtonElement | null} */ (document.querySelector('[data-deck-tab="catalog"]'))?.click();
+    renderAll();
+  });
+
+  document.getElementById('btn-call-resp')?.addEventListener('click', () => {
+    state.callRespActive = !state.callRespActive;
+    state.callRespCycleIdx = 0;
+    state.callRespPhase = 'CALL';
+    const crBanner = document.getElementById('call-resp-banner');
+    if (state.callRespActive) {
+      if (!engine.isPlaying()) { engine.start(); ensureWheelRaf(); }
+      if (crBanner) { crBanner.hidden = false; crBanner.textContent = 'OUÇA o ciclo de referência...'; }
+    } else {
+      engine.setTaqsimBreak(false);
+      if (crBanner) crBanner.hidden = true;
+    }
+    renderAll();
+  });
+
+  document.getElementById('btn-cal-noise')?.addEventListener('click', async () => {
+    const readout = document.getElementById('onset-readout');
+    if (!state.micActive || !micStream) {
+      if (readout) readout.textContent = 'Ative o microfone primeiro para calibrar o ruído.';
+      return;
+    }
+    const c = engine.getContext();
+    if (!c) return;
+    if (readout) readout.textContent = 'Medindo ruído da sala (~0.7s)...';
+    const src = c.createMediaStreamSource(micStream);
+    const analyser = c.createAnalyser();
+    src.connect(analyser);
+    const res = await runLiveNoiseFloorCalibration(analyser, { durationMs: 700 });
+    try { src.disconnect(analyser); } catch {}
+    state.micSensitivity = Math.max(0.005, Math.min(0.05, Number(res.suggestedGate) || 0.012));
+    const sensInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-mic-sens'));
+    if (sensInp) sensInp.value = String(state.micSensitivity);
+    onsetHandle?.updateConfig?.({ minEnergy: state.micSensitivity });
+    if (readout) readout.textContent = 'Calibrado (' + res.quality + ') · Sens ' + state.micSensitivity.toFixed(3);
+  });
+
   document.getElementById('btn-onset-reset')?.addEventListener('click', () => {
     telemetry.reset();
     state.lessonHits = 0;
@@ -718,7 +852,7 @@ function hydrateControls() {
   window.addEventListener('keydown', (ev) => {
     if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
     if (ev.key === 'Escape') { engine.panicStop(); renderAll(); return; }
-    if (ev.key === ' ') { ev.preventDefault(); engine.toggle(); renderAll(); return; }
+    if (ev.key === ' ') { ev.preventDefault(); engine.toggle(); ensureWheelRaf(); renderAll(); return; }
     const pad = DRUM_PADS.find((p) => p.key === ev.key);
     if (pad) { engine.triggerVoice(pad.id, null, 1.0, true, true); registerPracticeHit(performance.now()); }
   });
@@ -818,6 +952,20 @@ const themePop = document.getElementById('theme-popover');
 const menuPop = document.getElementById('menu-popover');
 const btnThemePop = document.getElementById('btn-theme-popover');
 const btnMenuPop = document.getElementById('btn-menu-popover');
+const splitPop = document.getElementById('audio-split-popover');
+const btnSplitPop = document.getElementById('btn-play-split-caret');
+
+// Loop óptico 60 fps do ponteiro contínuo da Roda 360° (ativo apenas durante playback)
+let rafId = 0;
+function tickWheel60fps() {
+  const ph = engine.getPlayheadPhase();
+  updateWheelPlayheadAngle(document.getElementById('wheel-host'), ph.phase01, ph.playing && !ph.inCountIn);
+  if (ph.playing) rafId = window.requestAnimationFrame(tickWheel60fps);
+  else rafId = 0;
+}
+function ensureWheelRaf() {
+  if (!rafId && engine.isPlaying()) rafId = window.requestAnimationFrame(tickWheel60fps);
+}
 
 // Injeta ícones SVG canônicos na Topbar e nas Abas do Deck
 document.getElementById('btn-open-palette')?.replaceChildren(createAtelierIcon('search', 17));
@@ -830,6 +978,8 @@ document.querySelectorAll('.tab-ico[data-ico]').forEach((slot) => {
 function closePopovers() {
   if (themePop) themePop.hidden = true;
   if (menuPop) menuPop.hidden = true;
+  if (splitPop) splitPop.hidden = true;
+  btnSplitPop?.setAttribute('aria-expanded', 'false');
   btnThemePop?.setAttribute('aria-expanded', 'false');
   btnMenuPop?.setAttribute('aria-expanded', 'false');
   document.querySelectorAll('.cmd-floating-pop').forEach((p) => { /** @type {HTMLElement} */ (p).hidden = true; });
@@ -841,11 +991,7 @@ document.querySelectorAll('[data-cmd-pop]').forEach((seg) => {
   seg.addEventListener('click', (ev) => {
     ev.stopPropagation();
     const key = seg.getAttribute('data-cmd-pop');
-    if (key === 'cycle') {
-      closePopovers();
-      /** @type {HTMLButtonElement | null} */ (document.querySelector('[data-deck-tab="catalog"]'))?.click();
-      return;
-    }
+    // Todos os 4 segmentos da Cápsula abrem seu popover dedicado (#cmd-pop-*)
     const pop = document.getElementById('cmd-pop-' + key);
     const willOpen = Boolean(pop?.hidden);
     closePopovers();
@@ -931,7 +1077,7 @@ const helpModal = createStudioHelpModal({
   getDiagnostics: () => {
     const audioCtx = engine.getContext();
     return {
-      Version: 'v1.9.0 (Atelier Parity)',
+      Version: 'v2.1.0 (Atelier Parity)',
       AudioContext: audioCtx ? (audioCtx.state + ' · ' + audioCtx.sampleRate + ' Hz') : 'idle',
       AudioWorklet: (typeof AudioWorkletNode !== 'undefined') ? 'supported' : 'fallback',
       WebMIDI: engine.getMidiStatus().connected ? 'connected' : (engine.getMidiStatus().supported ? 'ready' : 'unsupported'),

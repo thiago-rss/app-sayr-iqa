@@ -8,6 +8,8 @@ function el(tag, cls, text) {
   return n;
 }
 
+const LEVEL_NAMES = Object.freeze({ 0: 'Off', 1: 'Ghost', 2: 'Normal', 3: 'Forte' });
+
 export function renderDrumMatrixView(host, {
   matrix,
   voiceSettings,
@@ -62,10 +64,13 @@ export function renderDrumMatrixView(host, {
     ctrl.append(nameBtn, muteBtn, soloBtn, pitchInp, clrBtn);
 
     const cellsWrap = el('div', 'matrix-cells');
-    rowSteps.forEach((on, idx) => {
-      const cell = el('button', 'matrix-cell' + (on ? ' is-on' : '') + (activeStep === idx ? ' is-playhead' : ''));
+    rowSteps.forEach((rawLvl, idx) => {
+      const lvl = Number(rawLvl) || 0;
+      const cls = 'matrix-cell' + (lvl > 0 ? (' is-on is-lvl-' + lvl) : '') + (activeStep === idx ? ' is-playhead' : '');
+      const cell = el('button', cls, lvl === 3 ? '!' : (lvl === 1 ? '·' : ''));
       cell.type = 'button';
-      cell.setAttribute('aria-pressed', String(Boolean(on)));
+      cell.title = LEVEL_NAMES[/** @type {0|1|2|3} */ (lvl)] || 'Off';
+      cell.setAttribute('aria-pressed', String(lvl > 0));
       cell.addEventListener('click', () => onToggleCell?.(pad.id, idx));
       cellsWrap.append(cell);
     });
