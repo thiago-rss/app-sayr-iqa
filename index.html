@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt" dir="ltr" data-shape="fluid" data-color-scheme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="theme-color" content="#110e0b" />
+  <title>Sayr Iqa' Studio &amp; DrumLab (v1.9.0)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles/iqa-drumlab.css" />
+</head>
+<body>
+  <button type="button" id="btn-zen-exit" class="zen-exit-pill" hidden>Sair do Zen (Esc / F)</button>
+  <div id="zen-setlist-hud" class="zen-setlist-hud" hidden>
+    <button type="button" id="btn-zen-sl-prev" class="iqa-chip">Prev (PgUp)</button>
+    <strong id="zen-sl-label">Setlist</strong>
+    <button type="button" id="btn-zen-sl-next" class="iqa-chip">Next (PgDn)</button>
+  </div>
+  <div class="atelier-shell">
+    <!-- 1. Topbar Editorial Aberta (1 linha, ícones SVG canônicos) -->
+    <header class="atelier-topbar">
+      <div class="atelier-brand">
+        <div id="brand-medallion" class="brand-medallion" aria-hidden="true"></div>
+        <div class="brand-text">
+          <span id="iqa-kicker" class="brand-kicker">SAYR AUDIO LABS</span>
+          <h1 id="iqa-title" class="brand-title">Sayr Iqa' Studio</h1>
+        </div>
+      </div>
+
+      <div class="atelier-top-actions">
+        <button type="button" id="btn-play-stop" class="atelier-primary-pill">
+          <span id="ico-play-stop" class="btn-ico-slot"></span>
+          <span id="lbl-play-stop">Tocar</span>
+        </button>
+
+        <button type="button" id="btn-open-palette" class="atelier-icon-btn" title="Busca Rápida (Cmd+K)" aria-label="Comandos"></button>
+
+        <div class="popover-anchor">
+          <button type="button" id="btn-theme-popover" class="atelier-icon-btn" aria-haspopup="true" aria-expanded="false" title="Galeria Visual (16 Temas × 4 Arquiteturas)" aria-label="Temas"></button>
+          <div id="theme-popover" class="floating-popover theme-gallery-pop" role="dialog" aria-label="Galeria Visual" hidden>
+            <div class="pop-head">
+              <strong>Galeria Visual</strong>
+              <span class="pop-badge">16 Sayr · WCAG AA/AAA</span>
+            </div>
+            <div class="pop-section-lbl">Arquitetura Visual</div>
+            <div id="arch-row" class="arch-seg-bar" role="group"></div>
+            <div class="pop-section-lbl">Forma Escultórica da Roda (16)</div>
+            <div class="pop-row-2">
+              <select id="sel-sculpt" class="iqa-select" aria-label="Forma Escultórica"></select>
+              <select id="sel-theme" class="iqa-select" aria-label="Tema"></select>
+            </div>
+            <div id="theme-swatch-grid" class="theme-gallery-sections"></div>
+          </div>
+        </div>
+
+        <div class="popover-anchor">
+          <button type="button" id="btn-menu-popover" class="atelier-icon-btn" aria-haspopup="true" aria-expanded="false" title="Menu, Idioma, Sessão e Hub" aria-label="Menu"></button>
+          <div id="menu-popover" class="floating-popover unified-menu" role="dialog" aria-label="Menu do Estúdio" hidden>
+            <div id="menu-sec-lang" class="pop-section-lbl">1. Idioma (6)</div>
+            <div id="lang-row" class="lang-pill-grid"></div>
+            <div class="pop-divider"></div>
+            <div id="menu-sec-session" class="pop-section-lbl">2. Sessão, Zen &amp; Acessibilidade</div>
+            <div class="iqa-row">
+              <button type="button" id="btn-copy-session" class="iqa-chip">Copiar #s=...</button>
+              <button type="button" id="btn-export-pack" class="iqa-chip">Exportar .sayrpack</button>
+              <label class="iqa-chip" style="cursor:pointer">Importar<input type="file" id="inp-import-pack" accept=".sayrpack,.oudpack,.json" hidden /></label>
+              <button type="button" id="btn-toggle-zen" class="iqa-chip">Modo Zen (F)</button>
+              <button type="button" id="btn-toggle-colorblind" class="iqa-chip">Daltonismo: OFF</button>
+              <button type="button" id="btn-open-help" class="iqa-chip">Manual, Glossário &amp; Atalhos (?)</button>
+            </div>
+            <div class="pop-divider"></div>
+            <div id="menu-sec-audio" class="pop-section-lbl">3. Hardware &amp; Master FX</div>
+            <div class="pop-row-2">
+              <select id="sel-master-fx" class="iqa-select" aria-label="Master FX"></select>
+              <button type="button" id="btn-midi-connect" class="iqa-chip">MIDI Pads</button>
+            </div>
+            <div class="pop-divider"></div>
+            <div id="menu-sec-hub" class="pop-section-lbl">4. Sayr Audio Labs Hub</div>
+            <div class="iqa-row">
+              <button type="button" id="btn-hub-portal" class="iqa-chip">Portal</button>
+              <button type="button" id="btn-hub-oud" class="iqa-chip">Oud</button>
+              <button type="button" id="btn-hub-melograph" class="iqa-chip">Melograph</button>
+              <button type="button" id="btn-hub-fretlab" class="iqa-chip">FretLab</button>
+              <button type="button" id="btn-hub-microlab" class="iqa-chip">MicroLab</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Cápsula Flutuante de 4 Segmentos (padrão Oud Visualizer / Sayr FretLab) -->
+    <div class="atelier-cmd-wrap">
+      <nav class="atelier-cmd-bar" aria-label="Barra de Comando do Estúdio">
+        <button type="button" class="atelier-cmd-seg" data-cmd-pop="cycle">
+          <span class="atelier-cmd-text">
+            <span id="kicker-cmd-cycle" class="atelier-cmd-kicker">Ciclo &amp; Cultura</span>
+            <span id="cmd-val-cycle" class="atelier-cmd-val">Maqsum · 4/4</span>
+          </span>
+          <span class="atelier-cmd-caret">▾</span>
+        </button>
+        <button type="button" class="atelier-cmd-seg" data-cmd-pop="tempo">
+          <span class="atelier-cmd-text">
+            <span id="kicker-cmd-tempo" class="atelier-cmd-kicker">Tempo &amp; Groove</span>
+            <span id="cmd-val-tempo" class="atelier-cmd-val">96 BPM</span>
+          </span>
+          <span class="atelier-cmd-caret">▾</span>
+        </button>
+        <button type="button" class="atelier-cmd-seg" data-cmd-pop="ornament">
+          <span class="atelier-cmd-text">
+            <span id="kicker-cmd-ornament" class="atelier-cmd-kicker">Zakhrafa &amp; Poli</span>
+            <span id="cmd-val-ornament" class="atelier-cmd-val">25% · Off</span>
+          </span>
+          <span class="atelier-cmd-caret">▾</span>
+        </button>
+        <button type="button" class="atelier-cmd-seg" data-cmd-pop="taqsim">
+          <span class="atelier-cmd-text">
+            <span id="kicker-cmd-taqsim" class="atelier-cmd-kicker">Taqsim &amp; Drone</span>
+            <span id="cmd-val-taqsim" class="atelier-cmd-val">Rast · OFF</span>
+          </span>
+          <span class="atelier-cmd-caret">▾</span>
+        </button>
+      </nav>
+
+      <!-- Popovers Ancorados sob a Cápsula -->
+      <div id="cmd-pop-tempo" class="cmd-floating-pop" hidden dir="ltr">
+        <div class="pop-head"><strong id="val-bpm">96 BPM</strong><div class="iqa-row"><button type="button" id="btn-tap" class="iqa-chip">Tap Tempo</button><button type="button" id="btn-panic" class="iqa-chip">Panic (Esc)</button></div></div>
+        <input type="range" id="inp-bpm" min="40" max="220" value="96" class="full-slider" />
+        <div class="pop-row-2">
+          <label class="pop-field"><span id="lbl-swing">Swing: 0%</span><input type="range" id="inp-swing" min="0" max="0.6" step="0.05" value="0" /></label>
+          <label class="pop-field"><span id="lbl-humanize">Humanize: 35%</span><input type="range" id="inp-humanize" min="0" max="1" step="0.05" value="0.35" /></label>
+        </div>
+        <label class="iqa-row"><input type="checkbox" id="chk-speed-trainer" /><span>Speed Trainer (+2 BPM a cada 2 ciclos)</span></label>
+      </div>
+
+      <div id="cmd-pop-ornament" class="cmd-floating-pop" hidden dir="ltr">
+        <label class="pop-field"><span id="lbl-zakhrafa">Zakhrafa: 25%</span><input type="range" id="inp-zakhrafa" min="0" max="1" step="0.05" value="0.25" class="full-slider" /></label>
+        <label class="pop-field"><span id="lbl-poly">Polirritmia (Anel 2)</span><select id="sel-poly" class="iqa-select"></select></label>
+      </div>
+
+      <div id="cmd-pop-taqsim" class="cmd-floating-pop" hidden>
+        <div class="iqa-row">
+          <button type="button" id="btn-drone-toggle" class="iqa-btn is-primary">Drone Modal: OFF</button>
+          <button type="button" id="btn-taqsim-break" class="iqa-btn">Pausa Taqsim</button>
+        </div>
+        <div class="pop-row-2">
+          <select id="sel-drone-root" class="iqa-select"></select>
+          <label class="iqa-row"><input type="checkbox" id="chk-drone-ghammaz" checked /><span>Ghammaz (5ª)</span></label>
+        </div>
+        <div class="pop-row-2">
+          <label class="pop-field"><span>Volume Drone</span><input type="range" id="inp-drone-vol" min="0.02" max="0.55" step="0.02" value="0.2" /></label>
+          <label class="pop-field"><span>Volume Iqa'</span><input type="range" id="inp-iqa-vol" min="0.1" max="1.2" step="0.05" value="0.9" /></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Palco Aberto Protagonista (Zero Caixa, Joalheria 360° + Legenda Discreta) -->
+    <section class="atelier-stage" aria-label="Palco Rítmico 360°">
+      <div id="wheel-host" class="wheel-stage-host" dir="ltr"></div>
+      <div class="stage-legend-bar" dir="ltr">
+        <span class="leg-item"><i class="leg-dot is-dum"></i><span id="leg-dum">Dum (Grave)</span></span>
+        <span class="leg-item"><i class="leg-dot is-tak"></i><span id="leg-tak">Tak (Borda)</span></span>
+        <span class="leg-item"><i class="leg-dot is-ka"></i><span id="leg-ka">Ka (Ornamento)</span></span>
+        <span class="leg-item"><i class="leg-dot is-es"></i><span id="leg-es">Es (Respiro)</span></span>
+      </div>
+      <p id="iqa-subtitle" class="stage-subtitle"></p>
+    </section>
+
+    <!-- 4. Studio Deck em Vidro Fosco (5 Compartimentos Limpos) -->
+    <section class="atelier-deck" aria-label="Compartimentos do Estúdio">
+      <div class="deck-tabs" role="tablist">
+        <button type="button" id="btn-toggle-deck" class="deck-collapse-btn" aria-expanded="true">Recolher</button>
+        <button type="button" class="deck-tab is-active" data-deck-tab="catalog" role="tab" aria-selected="true"><span class="tab-ico" data-ico="wheel"></span><span id="lbl-tab-catalog">Catálogo (19)</span></button>
+        <button type="button" class="deck-tab" data-deck-tab="drums" role="tab" aria-selected="false"><span class="tab-ico" data-ico="drums"></span><span id="lbl-tab-drums">Bateria &amp; Matriz</span></button>
+        <button type="button" class="deck-tab" data-deck-tab="builder" role="tab" aria-selected="false"><span class="tab-ico" data-ico="sliders"></span><span id="lbl-tab-builder">Criador</span></button>
+        <button type="button" class="deck-tab" data-deck-tab="taqsim" role="tab" aria-selected="false"><span class="tab-ico" data-ico="mic"></span><span id="lbl-tab-onset">Onset Mic</span></button>
+        <button type="button" class="deck-tab" data-deck-tab="lessons" role="tab" aria-selected="false"><span class="tab-ico" data-ico="book"></span><span id="lbl-tab-lessons">Lições (8)</span></button>
+        <button type="button" class="deck-tab" data-deck-tab="stage" role="tab" aria-selected="false"><span class="tab-ico" data-ico="volume"></span><span id="lbl-tab-stage">Palco &amp; Prof.</span></button>
+      </div>
+
+      <div class="deck-body">
+        <div class="deck-pane" data-deck-pane="catalog">
+          <div class="pane-head">
+            <span id="lbl-culture" class="pane-kicker">Contexto Cultural</span>
+            <select id="sel-culture" class="iqa-select"></select>
+          </div>
+          <div id="rhythm-catalog-list" class="catalog-list"></div>
+        </div>
+
+        <div class="deck-pane" data-deck-pane="drums" hidden>
+          <h2 id="drum-pads-heading" class="pane-title">Bateria Eletrônica Interativa (Teclas 1–8 / MIDI)</h2>
+          <div id="drum-pads-grid" class="drum-pads-grid" dir="ltr"></div>
+          <div id="drum-matrix-host" class="drum-matrix-wrap" dir="ltr"></div>
+        </div>
+
+        <div class="deck-pane" data-deck-pane="builder" hidden>
+          <h2 id="cycle-builder-heading" class="pane-title">Criador de Ciclos Próprios</h2>
+          <div class="iqa-row" style="margin-bottom:12px">
+            <button type="button" id="btn-add-step" class="iqa-btn">+ Passo</button>
+            <button type="button" id="btn-rem-step" class="iqa-btn">- Passo</button>
+            <input type="text" id="inp-cycle-name" class="iqa-input" placeholder="Nome do ciclo..." maxlength="40" />
+            <button type="button" id="btn-save-cycle" class="iqa-btn is-primary">Salvar</button>
+          </div>
+          <div id="cycle-steps-row" class="iqa-row" dir="ltr"></div>
+          <div id="saved-cycles-list" class="iqa-row" style="margin-top:12px"></div>
+        </div>
+
+        <div class="deck-pane" data-deck-pane="taqsim" hidden>
+          <div class="sub-panel">
+            <h2 id="mic-heading" class="pane-title">Detector de Onset no Microfone (AudioWorklet)</h2>
+            <div class="iqa-row">
+              <button type="button" id="btn-mic-toggle" class="iqa-btn is-primary">Ativar Microfone</button>
+              <div id="onset-readout" class="onset-badge" dir="ltr">Aguardando ataques percussivos...</div>
+              <label class="iqa-row"><span>Sens</span><input type="range" id="inp-mic-sens" min="0.004" max="0.05" step="0.002" value="0.012" /></label>
+              <button type="button" id="btn-onset-reset" class="iqa-btn">Reset</button>
+            </div>
+            <div class="onset-meter-wrap" dir="ltr">
+              <span>EARLY</span>
+              <div class="onset-meter-track"><div class="onset-meter-center"></div><div id="onset-meter-pointer" class="onset-meter-pointer"></div></div>
+              <span>LATE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="deck-pane" data-deck-pane="lessons" hidden>
+          <h2 id="lessons-heading" class="pane-title">Lições &amp; Treinamento Percussivo</h2>
+          <div id="lesson-checkpoint-status" class="onset-badge" style="margin-bottom:12px" dir="ltr">Checkpoint ativo</div>
+          <div id="lessons-grid" class="lessons-grid"></div>
+        </div>
+        <div class="deck-pane" data-deck-pane="stage" hidden>
+          <div class="iqa-grid-2">
+            <div class="sub-panel">
+              <h2 class="pane-title">Setlist de Palco &amp; Pedal BT (PageUp / PageDown)</h2>
+              <div class="iqa-row" style="margin-bottom:10px">
+                <input type="text" id="inp-setlist-title" class="iqa-input" placeholder="Título do número..." maxlength="48" />
+                <button type="button" id="btn-add-setlist" class="iqa-btn is-primary">+ Capturar Atual</button>
+              </div>
+              <div id="stage-setlist-rows" class="help-shortcuts-list"></div>
+            </div>
+            <div class="sub-panel">
+              <h2 class="pane-title">Exportadores &amp; Modo Professor ↔ Aluno (.sayrpack)</h2>
+              <div class="iqa-row" style="margin-bottom:10px">
+                <button type="button" id="btn-export-midi" class="iqa-btn is-primary">Exportar Groove (.mid)</button>
+                <button type="button" id="btn-export-svg" class="iqa-btn">Prancha Roda (.svg)</button>
+              </div>
+              <div class="iqa-row">
+                <input type="text" id="inp-teacher-name" class="iqa-input" placeholder="Nome Professor / Aluno..." maxlength="48" />
+                <button type="button" id="btn-export-assignment" class="iqa-chip">Tarefa Professor</button>
+                <button type="button" id="btn-export-report" class="iqa-chip">Relatório Aluno</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="iqa-footer" class="iqa-footer">Sayr Iqa' Studio &amp; DrumLab v1.9.0</footer>
+  </div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

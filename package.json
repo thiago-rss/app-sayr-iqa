@@ -1,0 +1,12 @@
+{
+  "name": "app-sayr-iqa",
+  "version": "1.9.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "smoke": "node scripts/smoke-browser.mjs",
+    "test:all": "node scripts/check.mjs && node scripts/smoke-browser.mjs"
+  },
+  "homepage": "https://thiago-rss.github.io/app-sayr-iqa/"
+}

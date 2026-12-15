@@ -1,0 +1,17 @@
+{
+  "name": "Sayr Iqa' Studio & DrumLab",
+  "short_name": "Sayr Iqa'",
+  "description": "360° Rhythm Wheel, Interactive Electronic Drums, Zakhrafa, Polyrhythm, Taqsim Companion & AudioWorklet Onset",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#110e0b",
+  "theme_color": "#110e0b",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
