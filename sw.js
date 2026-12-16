@@ -5,6 +5,7 @@ const CORE_ASSETS = [
   './manifest.json',
   './assets/icon.svg',
   './styles/iqa-drumlab.css',
+  './styles/sayrInstrumentarium.css',
   './js/main.js',
   './js/core/themes.js',
   './js/core/sayrSyncBridge.js',
@@ -39,6 +40,7 @@ const CORE_ASSETS = [
   './js/audio/workletClockBridge.js',
   './js/audio/sayrDspEngine.js',
   './js/audio/takeLabEngine.js',
+  './js/audio/polyCqtEngine.js',
   './js/ui/workbookExporter.js'
 ];
 self.addEventListener('install', (ev) => {
