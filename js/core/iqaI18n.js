@@ -52,6 +52,9 @@ export const IQA_COPY = Object.freeze({
     menuSecSession: '2. Sessão, Foco & Acessibilidade',
     menuSecAudio: '3. Áudio & Hardware',
     menuSecHub: '4. Estúdios Sayr Audio Labs',
+    fieldReportMd: 'Relatório de Campo (.md)',
+    fieldReportJson: 'Relatório (.json)',
+    fieldReportSaved: 'Relatório de campo exportado',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   }),
   en: Object.freeze({
@@ -104,6 +107,9 @@ export const IQA_COPY = Object.freeze({
     menuSecSession: '2. Session, Focus & Accessibility',
     menuSecAudio: '3. Audio & Hardware',
     menuSecHub: '4. Sayr Audio Labs Suite',
+    fieldReportMd: 'Field Report (.md)',
+    fieldReportJson: 'Field Report (.json)',
+    fieldReportSaved: 'Field report exported',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   }),
   es: Object.freeze({
@@ -156,6 +162,9 @@ export const IQA_COPY = Object.freeze({
     menuSecSession: '2. Sesión, Enfoque y Accesibilidad',
     menuSecAudio: '3. Audio y Hardware',
     menuSecHub: '4. Estudios Sayr Audio Labs',
+    fieldReportMd: 'Informe de Campo (.md)',
+    fieldReportJson: 'Informe (.json)',
+    fieldReportSaved: 'Informe de campo exportado',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   }),
   fr: Object.freeze({
@@ -208,6 +217,9 @@ export const IQA_COPY = Object.freeze({
     menuSecSession: '2. Session, Focus & Accessibilité',
     menuSecAudio: '3. Audio & Matériel',
     menuSecHub: '4. Studios Sayr Audio Labs',
+    fieldReportMd: 'Rapport Terrain (.md)',
+    fieldReportJson: 'Rapport (.json)',
+    fieldReportSaved: 'Rapport de terrain exporté',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   }),
   ar: Object.freeze({
@@ -260,6 +272,9 @@ export const IQA_COPY = Object.freeze({
     menuSecSession: '2. الجلسة والتركيز وإمكانية الوصول',
     menuSecAudio: '3. الصوت والعتاد',
     menuSecHub: '4. استوديوهات Sayr Audio Labs',
+    fieldReportMd: 'تقرير ميداني (.md)',
+    fieldReportJson: 'تقرير (.json)',
+    fieldReportSaved: 'تم تصدير التقرير الميداني',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Offline"
   }),
   tr: Object.freeze({
@@ -312,6 +327,9 @@ export const IQA_COPY = Object.freeze({
     menuSecSession: '2. Oturum, Odak & Erişilebilirlik',
     menuSecAudio: '3. Ses & Donanım',
     menuSecHub: '4. Sayr Audio Labs Stüdyoları',
+    fieldReportMd: 'Saha Raporu (.md)',
+    fieldReportJson: 'Rapor (.json)',
+    fieldReportSaved: 'Saha raporu dışa aktarıldı',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   })
 });

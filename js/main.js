@@ -9,6 +9,7 @@ import { createOnsetTelemetry } from './core/onsetTelemetry.js';
 import { loadRhythmSrsMap, recordRhythmLessonResult, getDueRhythmReviews } from './core/rhythmSrsStore.js';
 import { loadCustomCycles, saveCustomCycle, deleteCustomCycle } from './core/customCyclesStore.js';
 import { MASTER_FX_PRESETS, runLiveNoiseFloorCalibration } from './audio/audioSignalChain.js';
+import { collectFieldDiagnostics, downloadFieldReport, installFieldErrorTap } from './audio/fieldReportEngine.js';
 import { createDrumLabEngine, DRUM_PADS, SOUND_KITS } from './audio/drumLabEngine.js';
 import { attachOnsetWorklet } from './audio/workletOnsetBridge.js';
 import { renderRhythmWheel360, updateWheelPlayheadAngle } from './ui/rhythmWheel360View.js';
@@ -364,6 +365,8 @@ function renderAll() {
   setText('menu-sec-session', c.menuSecSession);
   setText('menu-sec-audio', c.menuSecAudio);
   setText('menu-sec-hub', c.menuSecHub);
+  setText('btn-field-report-md', c.fieldReportMd);
+  setText('btn-field-report-json', c.fieldReportJson);
   setText('btn-toggle-zen', c.zenEnter);
   setText('btn-zen-exit', c.zenExit);
   setText('btn-toggle-colorblind', state.colorblind ? c.colorblindOn : c.colorblindOff);
@@ -1225,6 +1228,31 @@ document.getElementById('btn-toggle-colorblind')?.addEventListener('click', () =
   renderAll();
 });
 document.getElementById('btn-open-help')?.addEventListener('click', () => { closePopovers(); helpModal.open('manual'); });
+installFieldErrorTap();
+async function exportIqaFieldReport(fmt) {
+  closePopovers();
+  const c = getCopy();
+  const report = await collectFieldDiagnostics({
+    appId: 'iqa',
+    appName: "Sayr Iqa' Studio",
+    appVersion: '2.1.0',
+    lang: state.lang,
+    audioContext: engine.ctx || null,
+    probeAudioContext: !engine.ctx,
+    probeMidi: true,
+    extra: {
+      rhythmId: state.rhythmId,
+      bpm: state.bpm,
+      micActive: Boolean(micStream),
+      droneActive: Boolean(state.droneOn)
+    }
+  });
+  downloadFieldReport(report, fmt);
+  showToast(c.fieldReportSaved);
+}
+document.getElementById('btn-field-report-md')?.addEventListener('click', () => { void exportIqaFieldReport('md'); });
+document.getElementById('btn-field-report-json')?.addEventListener('click', () => { void exportIqaFieldReport('json'); });
+
 document.getElementById('btn-toggle-deck')?.addEventListener('click', () => {
   state.deckCollapsed = !state.deckCollapsed;
   const b = document.getElementById('btn-toggle-deck');
