@@ -7,29 +7,14 @@ import {
   MAX_PACK_BYTES
 } from '../security/securityGuard.js';
 import { normalizeStroke } from './rhythmCatalog.js';
+import { SAYR_STUDIO_URLS, encodeBase64UrlJson, decodeBase64UrlUtf8 } from './sayrUrlCodec.js';
+import { SAYRPACK_SCHEMA } from './sayrpackCodec.js';
 
-export const SISTER_URLS = Object.freeze({
-  portal: 'https://thiago-rss.github.io/sayr-audio-labs/',
-  oud: 'https://thiago-rss.github.io/app-oud-visualizer/',
-  melograph: 'https://thiago-rss.github.io/app-sayr-melograph/',
-  fretlab: 'https://thiago-rss.github.io/app-sayr-fretlab/',
-  microlab: 'https://thiago-rss.github.io/app-sayr-microlab/'
-});
+export const SISTER_URLS = SAYR_STUDIO_URLS;
 
-function toBase64Url(obj) {
-  const bytes = new TextEncoder().encode(JSON.stringify(obj));
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+function toBase64Url(obj) { return encodeBase64UrlJson(obj); }
 
-function fromBase64Url(encoded) {
-  let b64 = String(encoded || '').replace(/-/g, '+').replace(/_/g, '/');
-  while (b64.length % 4 !== 0) b64 += '=';
-  const bin = atob(b64);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  return safeParseUntrustedJson(new TextDecoder().decode(bytes), { maxBytes: 8192, fallback: null });
-}
+function fromBase64Url(encoded) { return safeParseUntrustedJson(decodeBase64UrlUtf8(encoded), { maxBytes: 8192, fallback: null }); }
 
 export function encodeIqaSessionHash(state) {
   const payload = {
@@ -98,7 +83,7 @@ export function buildSisterStudioUrl(studioKey, state) {
 
 export function buildIqaSayrpack({ state, drumMatrix, savedCycles, srsMap }) {
   return {
-    schema: 'sayrpack/v1',
+    schema: SAYRPACK_SCHEMA,
     app: 'sayr-iqa-drumlab',
     kind: 'session',
     exportedAt: new Date().toISOString(),
