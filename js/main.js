@@ -337,6 +337,8 @@ function renderAll() {
   setText('lbl-swing', c.swing + ': ' + Math.round(state.swing * 100) + '%');
   setText('lbl-humanize', c.humanize + ': ' + Math.round(state.humanize * 100) + '%');
   setText('lbl-poly', c.polyLabel);
+  setText('lbl-gap-click', c.gapClickLabel);
+  setText('lbl-auto-zakhrafa', c.autoZakhrafaLabel);
   setText('lbl-culture', c.culturalFilter);
   setText('drum-pads-heading', c.drumPadsTitle);
   setText('cycle-builder-heading', c.customCycleTitle);
@@ -344,7 +346,7 @@ function renderAll() {
   setText('mic-heading', c.micOnsetTitle);
   setText('lessons-heading', c.lessonsTitle);
   setText('btn-drone-toggle', engine.isDroneActive() ? (c.droneToggle + ': ON') : (c.droneToggle + ': OFF'));
-  setText('btn-taqsim-break', engine.isTaqsimBreak() ? (isPt ? 'Retomar Ritmo (Fade In)' : 'Resume Rhythm (Fade In)') : (isPt ? 'Pausa para Solo (Fade Out)' : 'Solo Break (Fade Out)'));
+  setText('btn-taqsim-break', engine.isTaqsimBreak() ? c.taqsimBreakOn : c.taqsimBreakOff);
   setText('btn-mic-toggle', state.micActive ? c.micStop : c.micStart);
   setText('onset-readout', state.lastOnsetText || c.onsetIdle);
   setText('iqa-footer', c.footer.replace(/v1\.\d+\.\d+/, 'v2.1.0'));
@@ -367,6 +369,26 @@ function renderAll() {
   setText('menu-sec-hub', c.menuSecHub);
   setText('btn-field-report-md', c.fieldReportMd);
   setText('btn-field-report-json', c.fieldReportJson);
+  setText('btn-zen-sl-prev', c.zenPrev);
+  setText('btn-zen-sl-next', c.zenNext);
+  setText('btn-split-drone', c.splitDrone);
+  setText('btn-split-break', c.splitBreak);
+  setText('btn-split-panic', c.splitPanic);
+  setText('btn-copy-session', c.copySession);
+  setText('btn-export-pack', c.exportPack);
+  setText('btn-pop-open-catalog', c.popOpenCatalog);
+  setText('lbl-tab-stage', c.tabStage);
+  setText('btn-add-step', c.addStep);
+  setText('btn-rem-step', c.remStep);
+  setText('btn-save-cycle', c.saveCycle);
+  setText('btn-cal-noise', c.calNoise);
+  setText('btn-call-resp', state.callRespOn ? c.callRespOn : c.callRespOff);
+  setText('btn-onset-reset', c.onsetReset);
+  setText('btn-add-setlist', c.addSetlist);
+  setText('btn-export-midi', c.exportMidi);
+  setText('btn-export-svg', c.exportSvg);
+  setText('btn-export-assignment', c.exportAssignment);
+  setText('btn-export-report', c.exportReport);
   setText('btn-toggle-zen', c.zenEnter);
   setText('btn-zen-exit', c.zenExit);
   setText('btn-toggle-colorblind', state.colorblind ? c.colorblindOn : c.colorblindOff);
@@ -1252,6 +1274,14 @@ async function exportIqaFieldReport(fmt) {
 }
 document.getElementById('btn-field-report-md')?.addEventListener('click', () => { void exportIqaFieldReport('md'); });
 document.getElementById('btn-field-report-json')?.addEventListener('click', () => { void exportIqaFieldReport('json'); });
+document.getElementById('sel-gap-click')?.addEventListener('change', (ev) => {
+  const sel = /** @type {HTMLSelectElement} */ (ev.target);
+  engine.setGapMode(sel.value);
+});
+document.getElementById('chk-auto-zakhrafa')?.addEventListener('change', (ev) => {
+  const chk = /** @type {HTMLInputElement} */ (ev.target);
+  engine.setAutoZakhrafa(chk.checked);
+});
 
 document.getElementById('btn-toggle-deck')?.addEventListener('click', () => {
   state.deckCollapsed = !state.deckCollapsed;

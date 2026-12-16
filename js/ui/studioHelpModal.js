@@ -37,6 +37,15 @@ export const HELP_SHORTCUTS = Object.freeze([
   ['?', 'Abrir / Fechar Manual, Glossário & Diagnóstico', 'Toggle Manual, Glossary & Diagnostics']
 ]);
 
+const HELP_MODAL_UI_COPY = Object.freeze({
+  pt: { title: "Guia do Estúdio — Sayr Iqa' Studio", manual: 'Manual (5)', shortcuts: 'Atalhos (?)', glossary: 'Glossário (11)', diagnostics: 'Diagnóstico' },
+  en: { title: "Studio Guide — Sayr Iqa' Studio", manual: 'Manual (5)', shortcuts: 'Shortcuts (?)', glossary: 'Glossary (11)', diagnostics: 'Diagnostics' },
+  es: { title: "Guía del Estudio — Sayr Iqa' Studio", manual: 'Manual (5)', shortcuts: 'Atajos (?)', glossary: 'Glosario (11)', diagnostics: 'Diagnóstico' },
+  fr: { title: "Guide du Studio — Sayr Iqa' Studio", manual: 'Manuel (5)', shortcuts: 'Raccourcis (?)', glossary: 'Glossaire (11)', diagnostics: 'Diagnostic' },
+  ar: { title: "دليل الاستوديو — Sayr Iqa' Studio", manual: 'الدليل (5)', shortcuts: 'الاختصارات (?)', glossary: 'المعجم (11)', diagnostics: 'التشخيص' },
+  tr: { title: "Stüdyo Kılavuzu — Sayr Iqa' Studio", manual: 'Kılavuz (5)', shortcuts: 'Kısayollar (?)', glossary: 'Sözlük (11)', diagnostics: 'Tanılama' }
+});
+
 export function createStudioHelpModal({ getLang, getDiagnostics }) {
   /** @type {HTMLElement | null} */
   let backdrop = null;
@@ -67,7 +76,7 @@ export function createStudioHelpModal({ getLang, getDiagnostics }) {
       const list = el('div', 'help-shortcuts-list');
       HELP_SHORTCUTS.forEach(([key, pt, en]) => {
         const row = el('div', 'help-shortcut-row');
-        row.append(el('kbd', 'help-kbd', key), el('span', '', isPt ? pt : en));
+        const kbd = el('kbd', 'help-kbd', key); kbd.dir = 'ltr'; row.append(kbd, el('span', '', isPt ? pt : en));
         list.append(row);
       });
       frag.append(list);
@@ -84,7 +93,7 @@ export function createStudioHelpModal({ getLang, getDiagnostics }) {
       const list = el('div', 'help-shortcuts-list');
       Object.entries(diag).forEach(([k, v]) => {
         const row = el('div', 'help-shortcut-row');
-        row.append(el('strong', '', k), el('span', 'onset-badge', String(v)));
+        const badge = el('span', 'onset-badge', String(v)); badge.dir = 'ltr'; row.append(el('strong', '', k), badge);
         list.append(row);
       });
       frag.append(list);
@@ -109,7 +118,8 @@ export function createStudioHelpModal({ getLang, getDiagnostics }) {
     card.setAttribute('aria-modal', 'true');
 
     const head = el('div', 'pop-head');
-    head.append(el('strong', '', isPt ? "Guia do Estúdio — Sayr Iqa' Studio" : "Studio Guide — Sayr Iqa' Studio"));
+    const uiC = HELP_MODAL_UI_COPY[getLang()] || HELP_MODAL_UI_COPY.en;
+    head.append(el('strong', '', uiC.title));
     const closeBtn = el('button', 'iqa-chip', 'Esc');
     closeBtn.type = 'button';
     closeBtn.id = 'btn-close-help-modal';
@@ -119,10 +129,10 @@ export function createStudioHelpModal({ getLang, getDiagnostics }) {
     const tabs = el('div', 'iqa-row');
     const body = el('div', 'help-modal-body');
     const tabDefs = [
-      ['manual', isPt ? 'Manual (5)' : 'Manual (5)'],
-      ['shortcuts', isPt ? 'Atalhos (?)' : 'Shortcuts (?)'],
-      ['glossary', isPt ? 'Glossário (11)' : 'Glossary (11)'],
-      ['diagnostics', isPt ? 'Diagnóstico' : 'Diagnostics']
+      ['manual', uiC.manual],
+      ['shortcuts', uiC.shortcuts],
+      ['glossary', uiC.glossary],
+      ['diagnostics', uiC.diagnostics]
     ];
     const tabBtns = tabDefs.map(([id, label]) => {
       const b = el('button', 'iqa-chip' + (activeTab === id ? ' is-active' : ''), label);

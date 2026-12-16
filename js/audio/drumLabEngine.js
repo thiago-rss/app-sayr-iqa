@@ -65,6 +65,10 @@ export function createDrumLabEngine(opts = {}) {
   let swing = 0;
   let humanize = 0.35;
   let speedTrainer = false;
+  let gapMode = 'off';
+  let inGapCycle = false;
+  let autoZakhrafa = false;
+  let baseZakhrafa = 0.25;
   let steps = ['DUM', 'TAK', 'ES', 'TAK', 'DUM', 'ES', 'TAK', 'ES'];
   let polyPattern = [];
   let drumMatrix = createEmptyDrumMatrix(8);
@@ -230,26 +234,28 @@ export function createDrumLabEngine(opts = {}) {
     const hOffsetSec = humanize > 0 ? ((Math.sin(idx * 2.399) * 0.008) * humanize) : 0;
     const playTime = Math.max(c.currentTime, t + hOffsetSec);
 
-    if (tok === 'DUM') triggerVoice('dum', playTime, 1.0);
-    else if (tok === 'TAK') triggerVoice('tak', playTime, 0.92);
-    else if (tok === 'KA') triggerVoice('ka', playTime, 0.78);
-    else {
-      const orn = computeZakhrafaOrnament(steps, idx, zakhrafa);
-      if (orn) triggerVoice(orn.voice, playTime, orn.gain);
-    }
-
-    for (const pad of DRUM_PADS) {
-      const row = drumMatrix[pad.id];
-      const lvl = row ? Number(row[idx % row.length]) || 0 : 0;
-      if (lvl > 0) {
-        triggerVoice(pad.id, playTime, LEVEL_GAIN[/** @type {0|1|2|3} */ (lvl)] || 0.85);
+    if (!inGapCycle) {
+      if (tok === 'DUM') triggerVoice('dum', playTime, 1.0);
+      else if (tok === 'TAK') triggerVoice('tak', playTime, 0.92);
+      else if (tok === 'KA') triggerVoice('ka', playTime, 0.78);
+      else {
+        const orn = computeZakhrafaOrnament(steps, idx, zakhrafa);
+        if (orn) triggerVoice(orn.voice, playTime, orn.gain);
       }
-    }
 
-    if (polyPattern.length > 0) {
-      const pTok = normalizeStroke(polyPattern[idx % polyPattern.length]);
-      if (pTok === 'TAK') triggerVoice('clave', playTime, 0.65);
-      else if (pTok === 'KA') triggerVoice('hihat', playTime, 0.42);
+      for (const pad of DRUM_PADS) {
+        const row = drumMatrix[pad.id];
+        const lvl = row ? Number(row[idx % row.length]) || 0 : 0;
+        if (lvl > 0) {
+          triggerVoice(pad.id, playTime, LEVEL_GAIN[/** @type {0|1|2|3} */ (lvl)] || 0.85);
+        }
+      }
+
+      if (polyPattern.length > 0) {
+        const pTok = normalizeStroke(polyPattern[idx % polyPattern.length]);
+        if (pTok === 'TAK') triggerVoice('clave', playTime, 0.65);
+        else if (pTok === 'KA') triggerVoice('hihat', playTime, 0.42);
+      }
     }
 
     const delayMs = Math.max(0, Math.round((playTime - c.currentTime) * 1000));
@@ -293,6 +299,17 @@ export function createDrumLabEngine(opts = {}) {
           bpm = Math.min(180, bpm + 2);
           opts.onBpmChange?.(bpm);
         }
+        if (gapMode === 'every4') inGapCycle = (cycleCount % 4 === 3);
+        else if (gapMode === 'every2') inGapCycle = (cycleCount % 2 === 1);
+        else if (gapMode === 'random') inGapCycle = cycleCount > 0 && Math.random() < 0.35;
+        else inGapCycle = false;
+
+        if (autoZakhrafa && cycleCount % 2 === 0) {
+          const arcOffsets = [0, 0.18, 0.05, 0.32];
+          const phase = Math.floor(cycleCount / 2) % arcOffsets.length;
+          zakhrafa = Math.max(0.05, Math.min(0.95, Number((baseZakhrafa + arcOffsets[phase]).toFixed(2))));
+          opts.onZakhrafaChange?.(zakhrafa);
+        }
       }
       nextStepTime += baseStepSec;
     }
@@ -305,6 +322,7 @@ export function createDrumLabEngine(opts = {}) {
     isPlaying = true;
     stepIdx = 0;
     cycleCount = 0;
+    inGapCycle = false;
     countInRemaining = countInEnabled ? 4 : 0;
     nextStepTime = c.currentTime + 0.04;
     cycleAnchorTime = nextStepTime;
@@ -433,7 +451,12 @@ export function createDrumLabEngine(opts = {}) {
       return masterPresetId;
     },
     setBpm(v) { bpm = Math.max(40, Math.min(220, Math.round(Number(v) || 96))); return bpm; },
-    setZakhrafa(v) { zakhrafa = Math.max(0, Math.min(1, Number(v) || 0)); },
+    setZakhrafa(v) { const nv = Math.max(0, Math.min(1, Number(v) || 0)); zakhrafa = nv; baseZakhrafa = nv; },
+    setGapMode(mode) { gapMode = ['off', 'every4', 'every2', 'random'].includes(mode) ? mode : 'off'; if (gapMode === 'off') inGapCycle = false; },
+    getGapMode: () => gapMode,
+    isInGapCycle: () => inGapCycle,
+    setAutoZakhrafa(on) { autoZakhrafa = Boolean(on); if (!autoZakhrafa) zakhrafa = baseZakhrafa; },
+    isAutoZakhrafa: () => autoZakhrafa,
     setSwing(v) { swing = Math.max(0, Math.min(0.6, Number(v) || 0)); },
     setHumanize(v) { humanize = Math.max(0, Math.min(1, Number(v) || 0)); },
     setSpeedTrainer(v) { speedTrainer = Boolean(v); },
