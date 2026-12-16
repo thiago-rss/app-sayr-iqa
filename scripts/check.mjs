@@ -103,4 +103,34 @@ const rep = cod2.buildIqaStudentReportPack({ state: { rhythmId: 'iqa_aqsaq', bpm
 assert.equal(assign.kind, 'teacher-assignment');
 assert.equal(rep.kind, 'student-report');
 console.log('  ✓ Onda P2 (v2.1.0): MIDI SMF .mid, Setlist/Pedal BT & .sayrpack Professor/Aluno OK');
+
+// Auditoria WCAG AA nos 16 temas canônicos + Network-First no sw.js
+assert.ok(swSrc.indexOf('fetch(req)') < swSrc.indexOf('caches.match(req)'), 'sw.js deve operar em Network-First');
+const themesCheckMod = await import('file://' + path.join(ROOT, 'js/core/themes.js'));
+const themeList = themesCheckMod.SAYR_THEMES || themesCheckMod.THEMES;
+assert.equal(themeList.length, 16, 'Devem existir exatamente 16 temas canônicos');
+const relLum = (hex) => {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+};
+const contrastRatio = (a, b) => {
+  const l1 = Math.max(relLum(a), relLum(b));
+  const l2 = Math.min(relLum(a), relLum(b));
+  return (l1 + 0.05) / (l2 + 0.05);
+};
+let minWcag = Infinity;
+for (const t of themeList) {
+  const rPrimary = contrastRatio(t.bgPrimary, t.textPrimary);
+  const rPanel = contrastRatio(t.bgPanel || t.bgPrimary, t.textPrimary);
+  const worst = Math.min(rPrimary, rPanel);
+  if (worst < minWcag) minWcag = worst;
+  assert.ok(rPrimary >= 4.5, `Contraste WCAG AA falhou (bgPrimary/textPrimary) em ${t.id}: ${rPrimary.toFixed(2)}:1`);
+  assert.ok(rPanel >= 4.5, `Contraste WCAG AA falhou (bgPanel/textPrimary) em ${t.id}: ${rPanel.toFixed(2)}:1`);
+}
+console.log('  ✓ Auditoria WCAG AA nos 16 temas (mínimo ' + minWcag.toFixed(2) + ':1) & sw.js Network-First OK');
+
 console.log('\n✅ Sayr Iqa Studio & DrumLab (v2.1.0) 100% verificado!');

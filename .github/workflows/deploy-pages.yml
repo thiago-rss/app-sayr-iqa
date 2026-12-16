@@ -1,7 +1,9 @@
-name: Deploy GitHub Pages
+name: Validate & Deploy Sayr Iqa Studio (GitHub Pages)
 
 on:
   push:
+    branches: [ main ]
+  pull_request:
     branches: [ main ]
   workflow_dispatch:
 
@@ -11,20 +13,67 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages-app-sayr-iqa
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Static & Unit Integrity Check
+        run: npm run check
+
+      - name: Chrome Headless E2E Smoke Test
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)"
+          if [ -z "$CHROME_PATH" ]; then
+            echo "ERROR: Chrome/Chromium binary not found on runner" >&2
+            exit 1
+          fi
+          CHROME_BIN="$CHROME_PATH" npm run smoke
+
   deploy:
+    needs: validate
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stage Clean Static Artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html manifest.json sw.js .nojekyll _site/
+          cp -R js styles assets _site/
+          chmod -R u=rwX,go=rX _site
+          EMPTY=$(find _site -type f -empty ! -name '.nojekyll')
+          if [ -n "$EMPTY" ]; then
+            echo "ERROR: Empty files found in _site:"
+            echo "$EMPTY"
+            exit 1
+          fi
+          echo "Staged $(find _site -type f | wc -l) files cleanly (0 empty assets)."
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
-      - id: deployment
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
