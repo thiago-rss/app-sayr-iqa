@@ -1,5 +1,5 @@
 /**
- * onsetDetectorWorklet.js — Detector de transientes/onsets percussivos fora da main thread (v1.3.0)
+ * onsetDetectorWorklet.js — Detector de transientes/onsets percussivos fora da main thread (sayr-core v2.6.0)
  */
 if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor === 'function') {
   class SayrOnsetDetectorProcessor extends AudioWorkletProcessor {
@@ -22,6 +22,7 @@ if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor ===
         if (d.type === 'config') {
           if (Number.isFinite(Number(d.minEnergy))) this.minEnergy = Math.max(0.003, Math.min(0.12, Number(d.minEnergy)));
           if (Number.isFinite(Number(d.thresholdRatio))) this.thresholdRatio = Math.max(1.3, Math.min(4.5, Number(d.thresholdRatio)));
+          if (Number.isFinite(Number(d.refractoryMs))) this.refractoryMs = Math.max(30, Math.min(400, Number(d.refractoryMs)));
         }
       };
     }
@@ -31,7 +32,8 @@ if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor ===
       const ch0 = inputs?.[0]?.[0];
       if (!ch0 || !ch0.length) return true;
       for (let i = 0; i < ch0.length; i += 1) {
-        this.acc[this.idx++] = ch0[i];
+        const raw = ch0[i];
+        this.acc[this.idx++] = Number.isFinite(raw) ? raw : 0;
         if (this.idx >= this.hopSize) {
           let sumSq = 0;
           let peak = 0;

@@ -1,9 +1,12 @@
 // @ts-check
+/**
+ * workletOnsetBridge.js — Ponte AudioWorklet ('sayr-onset-detector') com fallback seguro (sayr-core v2.6.0)
+ */
 const ONSET_WORKLET_URL = './js/audio/worklets/onsetDetectorWorklet.js';
 /** @type {WeakSet<AudioContext>} */
 const loadedOnsetContexts = new WeakSet();
 
-export async function attachOnsetWorklet(ctx, { sourceNode, hopSize = 256, thresholdRatio = 2.1, minEnergy = 0.012, onOnset }) {
+export async function attachOnsetWorklet(ctx, { sourceNode, hopSize = 256, thresholdRatio = 2.1, minEnergy = 0.012, refractoryMs = 85, onOnset } = {}) {
   if (!ctx || !ctx.audioWorklet || typeof AudioWorkletNode === 'undefined' || !sourceNode) {
     return { engine: 'analyser-fallback', node: null, updateConfig: () => {}, dispose: () => {} };
   }
@@ -16,7 +19,7 @@ export async function attachOnsetWorklet(ctx, { sourceNode, hopSize = 256, thres
       numberOfInputs: 1,
       numberOfOutputs: 0,
       channelCount: 1,
-      processorOptions: { hopSize, thresholdRatio, minEnergy }
+      processorOptions: { hopSize, thresholdRatio, minEnergy, refractoryMs }
     });
     node.port.onmessage = (ev) => {
       if (ev?.data?.type === 'onset' && typeof onOnset === 'function') onOnset(ev.data);
