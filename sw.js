@@ -37,7 +37,9 @@ const CORE_ASSETS = [
   './js/core/sayrUrlCodec.js',
   './js/audio/worklets/masterClockWorklet.js',
   './js/audio/workletClockBridge.js',
-  './js/audio/sayrDspEngine.js'
+  './js/audio/sayrDspEngine.js',
+  './js/audio/takeLabEngine.js',
+  './js/ui/workbookExporter.js'
 ];
 self.addEventListener('install', (ev) => {
   ev.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS)));
