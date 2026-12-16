@@ -352,3 +352,7 @@ body[data-zen="true"] .wheel-stage-host { width: min(500px, 92vw); }
 @media (max-width: 720px) {
   .floating-popover { position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: 100vw; max-height: 78dvh; border-bottom-left-radius: 0; border-bottom-right-radius: 0; overflow-y: auto; }
 }
+
+.lesson-biblio { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border-subtle, rgba(255,255,255,0.14)); font-size: 0.78rem; }
+.lesson-biblio-summary { cursor: pointer; font-weight: 600; opacity: 0.85; }
+.lesson-biblio-list { list-style: none; padding: 0; margin: 5px 0 0; display: grid; gap: 3px; opacity: 0.88; }

@@ -4,6 +4,7 @@ import { createSayrSyncBridge } from './core/sayrSyncBridge.js';
 import { getIqaCopy, VALID_LANGS } from './core/iqaI18n.js';
 import { RHYTHM_CATALOG, CULTURAL_REGIONS, POLYRHYTHM_PRESETS, SCULPTURAL_FORMS, TAQSIM_MAQAM_PRESETS, getRhythmById, normalizeStroke } from './core/rhythmCatalog.js';
 import { RHYTHM_LESSONS, evaluateOnsetDeviation } from './core/rhythmLessons.js';
+import { resolveBibliographyForLesson, getBibliographyHeading, formatCitationText } from './core/bibliographyRegistry.js';
 import { createOnsetTelemetry } from './core/onsetTelemetry.js';
 import { loadRhythmSrsMap, recordRhythmLessonResult, getDueRhythmReviews } from './core/rhythmSrsStore.js';
 import { loadCustomCycles, saveCustomCycle, deleteCustomCycle } from './core/customCyclesStore.js';
@@ -484,11 +485,25 @@ function renderAll() {
         engine.setZakhrafa(state.zakhrafa);
         renderAll();
       });
+      const bibDet = document.createElement('details');
+      bibDet.className = 'lesson-biblio';
+      bibDet.append(el('summary', 'lesson-biblio-summary', getBibliographyHeading(state.lang)));
+      const bibList = el('ul', 'lesson-biblio-list');
+      for (const ref of resolveBibliographyForLesson({
+        studioId: 'iqa',
+        lessonId: les.id,
+        textHint: [les.titlePt, les.goalPt, les.rhythmId].join(' '),
+        maxItems: 2
+      })) {
+        bibList.append(el('li', 'lesson-biblio-item', formatCitationText(ref)));
+      }
+      bibDet.append(bibList);
       card.append(
         el('strong', '', isPt ? les.titlePt : les.titleEn),
         el('small', 'iqa-muted', meta),
         el('p', 'iqa-muted', isPt ? les.goalPt : les.goalEn),
-        btn
+        btn,
+        bibDet
       );
       frag.append(card);
     });

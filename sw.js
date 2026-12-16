@@ -31,7 +31,8 @@ const CORE_ASSETS = [
   './js/ui/atelierBrandMedallion.js',
   './js/ui/atelierIcons.js',
   './js/ui/studioHelpModal.js',
-  './js/core/sayrpackCodec.js'
+  './js/core/sayrpackCodec.js',
+  './js/core/bibliographyRegistry.js'
 ];
 self.addEventListener('install', (ev) => {
   ev.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS)));

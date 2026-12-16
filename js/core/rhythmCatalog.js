@@ -126,7 +126,7 @@ export const RHYTHM_CATALOG = Object.freeze([
     namePt: 'Bossa Nova (Clave Brasileira)', nameEn: 'Bossa Nova (Brazilian Clave)',
     notePt: 'Pulso leve em 4/4 com síncope assimétrica.',
     noteEn: 'Light 4/4 pulse with classic Brazilian clave syncopation.',
-    steps: ['DUM', 'ES', 'TAK', 'ES', 'DUM', 'TAK', 'ES', 'KA']
+    steps: ['DUM', 'ES', 'ES', 'TAK', 'ES', 'ES', 'TAK', 'ES', 'ES', 'ES', 'DUM', 'ES', 'ES', 'TAK', 'ES', 'ES']
   }),
   Object.freeze({
     id: 'cell_maracatu', region: 'brazilian', meter: '4/4', subdiv: '4+4', defaultBpm: 98,
@@ -147,7 +147,7 @@ export const RHYTHM_CATALOG = Object.freeze([
     namePt: 'Rupak Tala (7 Tempos · 3+2+2)', nameEn: 'Rupak Tala (7 Beats · 3+2+2)',
     notePt: 'Ciclo clássico indiano que começa no Khali (leve) antes dos acentos.',
     noteEn: 'Classical Indian 7-beat cycle starting on Khali before heavy accents.',
-    steps: ['KA', 'ES', 'TAK', 'DUM', 'ES', 'DUM', 'TAK']
+    steps: ['TAK', 'TAK', 'KA', 'DUM', 'TAK', 'DUM', 'TAK']
   })
 ]);
 
