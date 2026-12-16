@@ -55,15 +55,15 @@ export function decodeIqaSessionHash(hashStr) {
     const raw = fromBase64Url(check.encoded);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     const langCand = sanitizeTextField(String(raw.lang || raw.l || ''), 4);
-    const maqamCand = sanitizeTextField(String(raw.e || ''), 32).replace(/^maqam_/, '');
+    const maqamCand = sanitizeTextField(String(raw.e || raw.s || raw.entityId || ''), 32).replace(/^maqam_/, '');
     return {
       rhythmId: typeof raw.ry === 'string' ? sanitizeTextField(raw.ry, 40) : null,
       bpm: Number.isFinite(Number(raw.bpm)) ? Math.max(40, Math.min(220, Math.round(Number(raw.bpm)))) : null,
       polyId: typeof raw.poly === 'string' ? sanitizeTextField(raw.poly, 24) : null,
       zakhrafa: Number.isFinite(Number(raw.zk)) ? Math.max(0, Math.min(1, Number(raw.zk))) : null,
       taqsimMaqamId: maqamCand || null,
-      themeId: typeof raw.th === 'string' ? sanitizeTextField(raw.th, 32) : null,
-      archId: typeof raw.arch === 'string' ? sanitizeTextField(raw.arch, 24) : null,
+      themeId: typeof (raw.th || raw.themeId) === 'string' ? sanitizeTextField(raw.th || raw.themeId, 32) : null,
+      archId: typeof (raw.arch || raw.archId) === 'string' ? sanitizeTextField(raw.arch || raw.archId, 24) : null,
       sculptForm: typeof raw.sc === 'string' ? sanitizeTextField(raw.sc, 24) : null,
       lang: /^(pt|en|es|fr|ar|tr)$/.test(langCand) ? langCand : null
     };
@@ -78,10 +78,16 @@ export function buildSisterStudioUrl(studioKey, state) {
   const lang = /^(pt|en|es|fr|ar|tr)$/.test(String(state?.lang || '')) ? state.lang : 'pt';
   const payload = {
     v: 1,
+    src: 'iqa',
     m: 'MAQAM',
-    e: studioKey === 'fretlab' ? ('maqam_' + maqam) : maqam,
+    e: maqam,
+    s: 'maqam_' + maqam,
     r: 0,
+    rootPc: 0,
     a: 440,
+    a4: 440,
+    a4Hz: 440,
+    temperamentId: 'eq12',
     th: sanitizeTextField(state?.themeId || 'damascus_oud', 32),
     arch: sanitizeTextField(state?.archId || 'fluid', 24),
     l: lang,
