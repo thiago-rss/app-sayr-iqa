@@ -79,7 +79,7 @@ export const IQA_COPY = Object.freeze({
     taqsimBreakOn: 'Retomar Ritmo (Fade In)',
     taqsimBreakOff: 'Pausa para Solo (Fade Out)',
     gapClickLabel: 'Gap Click (Silêncio de Pulso)',
-    autoZakhrafaLabel: 'Auto-Zakhrafa periódica (Taqsim)',
+    autoZakhrafaLabel: 'Ornamentação automática periódica',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   }),
   en: Object.freeze({
@@ -159,7 +159,7 @@ export const IQA_COPY = Object.freeze({
     taqsimBreakOn: 'Resume Rhythm (Fade In)',
     taqsimBreakOff: 'Solo Break (Fade Out)',
     gapClickLabel: 'Gap Click (Pulse Dropouts)',
-    autoZakhrafaLabel: 'Periodic Auto-Zakhrafa (Taqsim)',
+    autoZakhrafaLabel: 'Periodic Auto-Ornamentation',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   }),
   es: Object.freeze({
@@ -239,7 +239,7 @@ export const IQA_COPY = Object.freeze({
     taqsimBreakOn: 'Retomar Ritmo (Fade In)',
     taqsimBreakOff: 'Pausa para Solo (Fade Out)',
     gapClickLabel: 'Gap Click (Silencios de Pulso)',
-    autoZakhrafaLabel: 'Auto-Zakhrafa periódica (Taqsim)',
+    autoZakhrafaLabel: 'Ornamentación automática periódica',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   }),
   fr: Object.freeze({
@@ -319,7 +319,7 @@ export const IQA_COPY = Object.freeze({
     taqsimBreakOn: 'Reprendre Rythme (Fade In)',
     taqsimBreakOff: 'Pause Solo (Fade Out)',
     gapClickLabel: 'Gap Click (Silences de Pulsation)',
-    autoZakhrafaLabel: 'Auto-Zakhrafa périodique (Taqsim)',
+    autoZakhrafaLabel: 'Ornementation automatique périodique',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   }),
   ar: Object.freeze({
@@ -399,7 +399,7 @@ export const IQA_COPY = Object.freeze({
     taqsimBreakOn: 'استئناف الإيقاع',
     taqsimBreakOff: 'وقفة للتقسيم',
     gapClickLabel: 'تدريب النبض الصامت (Gap Click)',
-    autoZakhrafaLabel: 'زخرفة تلقائية دورية (تقسيم)',
+    autoZakhrafaLabel: 'زخرفة تلقائية دورية',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Offline"
   }),
   tr: Object.freeze({
@@ -479,7 +479,7 @@ export const IQA_COPY = Object.freeze({
     taqsimBreakOn: 'Ritmi Sürdür (Fade In)',
     taqsimBreakOff: 'Solo Arası (Fade Out)',
     gapClickLabel: 'Gap Click (Sessiz Ölçü)',
-    autoZakhrafaLabel: 'Periyodik Oto-Zakhrafa (Taksim)',
+    autoZakhrafaLabel: 'Periyodik Otomatik Süsleme',
     footer: "Sayr Iqa' Studio & DrumLab v2.1.0 · Sayr Audio Labs · Zero-Build Offline"
   })
 });

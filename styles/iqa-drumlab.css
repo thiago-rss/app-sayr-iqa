@@ -494,3 +494,10 @@ body[data-zen="true"] .wheel-stage-host { width: min(500px, 92vw); }
     opacity: 0;
   }
 }
+
+/* Pedagogical indicator for untranslatable traditional musical terms */
+.sayr-term {
+  text-decoration: underline dotted rgba(212, 175, 55, 0.55);
+  text-underline-offset: 3px;
+  cursor: help;
+}

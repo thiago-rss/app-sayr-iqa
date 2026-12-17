@@ -83,7 +83,7 @@ function el(tag, cls, text) {
 }
 
 const engine = createDrumLabEngine({
-  onStep(idx, _total, _tok, polyIdx, countInBeat = 0) {
+  onStep(idx, total, _tok, polyIdx, countInBeat = 0) {
     if (state.callRespActive && idx === 0 && countInBeat === 0) {
       state.callRespCycleIdx += 1;
       state.callRespPhase = state.callRespCycleIdx % 2 === 1 ? 'CALL' : 'RESPONSE';
@@ -99,6 +99,14 @@ const engine = createDrumLabEngine({
     state.activeStep = idx;
     state.activePolyStep = polyIdx;
     state.countInBeat = countInBeat;
+    if (countInBeat === 0 && typeof syncBridge !== 'undefined') {
+      syncBridge.publishTransportEvent({
+        action: idx === 0 ? 'bar' : 'beat',
+        bpm: state.bpm,
+        step: idx,
+        beatsPerBar: Math.max(1, Number(total) || state.steps.length || 8)
+      });
+    }
     renderWheel();
     renderMatrix();
   },
@@ -108,6 +116,9 @@ const engine = createDrumLabEngine({
     if (inp) inp.value = String(nextBpm);
     const lbl = document.getElementById('val-bpm');
     if (lbl) lbl.textContent = nextBpm + ' BPM';
+    if (typeof syncBridge !== 'undefined') {
+      syncBridge.publishTransportEvent({ action: 'bpm', bpm: nextBpm, beatsPerBar: state.steps.length || 8 });
+    }
   }
 });
 
@@ -719,7 +730,20 @@ function hydrateControls() {
     }
   });
 
-  document.getElementById('btn-play-stop')?.addEventListener('click', () => { engine.toggle(); ensureWheelRaf(); renderAll(); });
+  const broadcastMasterTransport = (action) => {
+    syncBridge.publishTransportEvent({
+      action,
+      bpm: state.bpm,
+      step: Math.max(0, state.activeStep),
+      beatsPerBar: state.steps.length || 8
+    });
+  };
+  document.getElementById('btn-play-stop')?.addEventListener('click', () => {
+    engine.toggle();
+    broadcastMasterTransport(engine.isPlaying() ? 'start' : 'stop');
+    ensureWheelRaf();
+    renderAll();
+  });
   btnSplitPop?.addEventListener('click', (ev) => {
     ev.stopPropagation();
     const willOpen = Boolean(splitPop?.hidden);
@@ -751,11 +775,20 @@ function hydrateControls() {
   });
   document.getElementById('btn-split-panic')?.addEventListener('click', () => {
     engine.panicStop();
+    broadcastMasterTransport('stop');
     closePopovers();
     renderAll();
   });
-  document.getElementById('btn-tap')?.addEventListener('click', () => { state.bpm = engine.tapTempo(); renderAll(); });
-  document.getElementById('btn-panic')?.addEventListener('click', () => { engine.panicStop(); renderAll(); });
+  document.getElementById('btn-tap')?.addEventListener('click', () => {
+    state.bpm = engine.tapTempo();
+    broadcastMasterTransport('bpm');
+    renderAll();
+  });
+  document.getElementById('btn-panic')?.addEventListener('click', () => {
+    engine.panicStop();
+    broadcastMasterTransport('stop');
+    renderAll();
+  });
   document.getElementById('btn-midi-connect')?.addEventListener('click', async () => {
     const ok = await engine.connectMidi();
     state.midiLabel = ok ? 'MIDI: ON' : 'MIDI: N/A';
@@ -763,6 +796,7 @@ function hydrateControls() {
   });
   document.getElementById('inp-bpm')?.addEventListener('input', (ev) => {
     state.bpm = engine.setBpm(/** @type {HTMLInputElement} */ (ev.target).value);
+    broadcastMasterTransport('bpm');
     renderAll();
   });
   document.getElementById('inp-zakhrafa')?.addEventListener('input', (ev) => {
