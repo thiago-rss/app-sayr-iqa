@@ -1283,11 +1283,38 @@ document.getElementById('chk-auto-zakhrafa')?.addEventListener('change', (ev) =>
   engine.setAutoZakhrafa(chk.checked);
 });
 
+function syncStageModeButtons() {
+  const bWheel = document.getElementById('btn-stage-wheel-focus');
+  const bMatrix = document.getElementById('btn-stage-matrix-focus');
+  const drumsActive = Boolean(document.querySelector('[data-deck-tab="drums"].is-active')) && !state.deckCollapsed;
+  bWheel?.classList.toggle('is-active', !drumsActive);
+  bWheel?.setAttribute('aria-pressed', String(!drumsActive));
+  bMatrix?.classList.toggle('is-active', drumsActive);
+  bMatrix?.setAttribute('aria-pressed', String(drumsActive));
+}
+
+document.getElementById('btn-stage-wheel-focus')?.addEventListener('click', () => {
+  state.deckCollapsed = true;
+  document.getElementById('btn-toggle-deck')?.setAttribute('aria-expanded', 'false');
+  renderAll();
+  syncStageModeButtons();
+});
+
+document.getElementById('btn-stage-matrix-focus')?.addEventListener('click', () => {
+  state.deckCollapsed = false;
+  document.getElementById('btn-toggle-deck')?.setAttribute('aria-expanded', 'true');
+  /** @type {HTMLButtonElement | null} */ (document.querySelector('[data-deck-tab="drums"]'))?.click();
+  renderAll();
+  syncStageModeButtons();
+  document.querySelector('.atelier-deck')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
 document.getElementById('btn-toggle-deck')?.addEventListener('click', () => {
   state.deckCollapsed = !state.deckCollapsed;
   const b = document.getElementById('btn-toggle-deck');
   b?.setAttribute('aria-expanded', String(!state.deckCollapsed));
   renderAll();
+  syncStageModeButtons();
 });
 
 window.addEventListener('keydown', (ev) => {
