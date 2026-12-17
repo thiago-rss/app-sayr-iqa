@@ -127,28 +127,68 @@ export function renderRhythmWheel360(host, { steps, activeStep, polySteps = [], 
 
   const svg = svgEl('svg', { viewBox: '0 0 400 400', class: 'iqa-wheel-svg', 'data-sculpt': sculptForm, dir: 'ltr' });
 
-  // Defs: gradientes de joalheria para o mostrador e gemas
+  // Defs: gradientes de profundidade escultórica, aro astrolábio e rastro luminoso do ponteiro
   const defs = svgEl('defs');
-  const radBg = svgEl('radialGradient', { id: 'iqaDialGlow', cx: '50%', cy: '50%', r: '50%' });
+  const radBg = svgEl('radialGradient', { id: 'iqaDialGlow', cx: '50%', cy: '44%', r: '56%' });
   radBg.append(
-    svgEl('stop', { offset: '0%', 'stop-color': 'var(--iqa-accent)', 'stop-opacity': '0.13' }),
-    svgEl('stop', { offset: '70%', 'stop-color': 'var(--iqa-panel)', 'stop-opacity': '0.04' }),
+    svgEl('stop', { offset: '0%', 'stop-color': 'var(--iqa-accent)', 'stop-opacity': '0.18' }),
+    svgEl('stop', { offset: '58%', 'stop-color': 'var(--iqa-panel)', 'stop-opacity': '0.22' }),
+    svgEl('stop', { offset: '86%', 'stop-color': 'var(--iqa-bg)', 'stop-opacity': '0.08' }),
     svgEl('stop', { offset: '100%', 'stop-color': 'transparent', 'stop-opacity': '0' })
   );
-  defs.append(radBg);
+
+  const bezelGrad = svgEl('linearGradient', { id: 'iqaBezelGrad', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+  bezelGrad.append(
+    svgEl('stop', { offset: '0%', 'stop-color': 'var(--iqa-accent)', 'stop-opacity': '0.52' }),
+    svgEl('stop', { offset: '50%', 'stop-color': 'var(--iqa-text)', 'stop-opacity': '0.14' }),
+    svgEl('stop', { offset: '100%', 'stop-color': 'var(--iqa-accent)', 'stop-opacity': '0.32' })
+  );
+
+  const hubGrad = svgEl('radialGradient', { id: 'iqaHubGrad', cx: '38%', cy: '32%', r: '68%' });
+  hubGrad.append(
+    svgEl('stop', { offset: '0%', 'stop-color': 'var(--iqa-elevated)', 'stop-opacity': '0.96' }),
+    svgEl('stop', { offset: '100%', 'stop-color': 'var(--iqa-bg)', 'stop-opacity': '0.94' })
+  );
+
+  const handTrailGrad = svgEl('linearGradient', { id: 'iqaHandTrail', x1: '50%', y1: '100%', x2: '50%', y2: '0%' });
+  handTrailGrad.append(
+    svgEl('stop', { offset: '0%', 'stop-color': 'var(--iqa-accent)', 'stop-opacity': '0' }),
+    svgEl('stop', { offset: '100%', 'stop-color': 'var(--iqa-accent)', 'stop-opacity': '0.28' })
+  );
+
+  defs.append(radBg, bezelGrad, hubGrad, handTrailGrad);
   svg.append(defs);
 
-  // Halo central suave + forma escultórica ativa
-  svg.append(svgEl('circle', { cx, cy, r: 184, fill: 'url(#iqaDialGlow)' }));
+  // Halo central suave + aro duplo astrolábio + forma escultórica ativa
+  svg.append(svgEl('circle', { cx, cy, r: 192, fill: 'url(#iqaDialGlow)' }));
+  svg.append(svgEl('circle', { cx, cy, r: 184, class: 'wheel-bezel-outer', stroke: 'url(#iqaBezelGrad)' }));
+  svg.append(svgEl('circle', { cx, cy, r: 176, class: 'wheel-bezel-inner' }));
   svg.append(buildSculpturalBackdropGroup(sculptForm, cx, cy));
 
-  // Régua circular graduada (ticks radiais)
+  // Graduação de bússola 36-ticks no perímetro externo
+  const compassG = svgEl('g', { class: 'wheel-compass-ticks' });
+  for (let i = 0; i < 36; i += 1) {
+    const ang = (i / 36) * Math.PI * 2 - Math.PI / 2;
+    const isCard = i % 9 === 0;
+    const r1 = isCard ? 176 : 180;
+    const r2 = 185;
+    compassG.append(svgEl('line', {
+      x1: (cx + Math.cos(ang) * r1).toFixed(1),
+      y1: (cy + Math.sin(ang) * r1).toFixed(1),
+      x2: (cx + Math.cos(ang) * r2).toFixed(1),
+      y2: (cy + Math.sin(ang) * r2).toFixed(1),
+      class: isCard ? 'wheel-compass-major' : 'wheel-compass-minor'
+    }));
+  }
+  svg.append(compassG);
+
+  // Régua circular graduada dos pulsos do ciclo
   const ticksG = svgEl('g', { class: 'wheel-ticks' });
   for (let i = 0; i < n; i += 1) {
     const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
     const isMajor = i === 0 || (n % 2 === 0 && i === n / 2);
-    const r1 = rMain - (isMajor ? 22 : 15);
-    const r2 = rMain + 18;
+    const r1 = rMain - (isMajor ? 24 : 15);
+    const r2 = rMain + (isMajor ? 22 : 16);
     ticksG.append(svgEl('line', {
       x1: (cx + Math.cos(ang) * r1).toFixed(1),
       y1: (cy + Math.sin(ang) * r1).toFixed(1),
@@ -159,47 +199,74 @@ export function renderRhythmWheel360(host, { steps, activeStep, polySteps = [], 
   }
   svg.append(ticksG);
 
-  // Órbitas
+  // Trilha rebaixada + órbita principal + prato central recuado
+  svg.append(svgEl('circle', { cx, cy, r: rMain, class: 'wheel-ring-track' }));
   svg.append(svgEl('circle', { cx, cy, r: rMain, class: 'wheel-ring-main' }));
-  svg.append(svgEl('circle', { cx, cy, r: 54, class: 'wheel-hub-plate' }));
+  svg.append(svgEl('circle', { cx, cy, r: 58, class: 'wheel-hub-rim' }));
+  svg.append(svgEl('circle', { cx, cy, r: 52, class: 'wheel-hub-plate', fill: 'url(#iqaHubGrad)' }));
   if (polySteps.length > 0) {
     svg.append(svgEl('circle', { cx, cy, r: rPoly, class: 'wheel-ring-poly' }));
   }
 
-  // Ponteiro angular contínuo 60 fps (rotacionado via requestAnimationFrame sem reconstruir SVG)
+  // Ponteiro angular contínuo 60 fps com leque luminoso e gema na ponta
   const initDeg = activeStep >= 0 ? (((activeStep % n) / n) * 360).toFixed(2) : '0';
   const handG = svgEl('g', { id: 'wheel-hand-group', transform: 'rotate(' + initDeg + ' 200 200)', opacity: activeStep >= 0 ? '1' : '0' });
   handG.append(
-    svgEl('line', { x1: cx, y1: cy, x2: cx, y2: cy - rMain, class: 'wheel-hand' }),
-    svgEl('circle', { cx, cy: cy - rMain, r: 26, class: 'wheel-pulse-halo' })
+    svgEl('path', {
+      d: 'M 200 200 L 166 68 A 136 136 0 0 1 200 64 Z',
+      fill: 'url(#iqaHandTrail)',
+      class: 'wheel-hand-sweep'
+    }),
+    svgEl('line', { x1: cx, y1: cy - 52, x2: cx, y2: cy - rMain, class: 'wheel-hand' }),
+    svgEl('circle', { cx, cy: cy - rMain, r: 27, class: 'wheel-pulse-halo' }),
+    svgEl('circle', { cx, cy: cy - rMain, r: 4.5, class: 'wheel-hand-tip' })
   );
   svg.append(handG);
 
-  // Nós de joalheria em 3 camadas (Dum / Tak / Ka / Es)
+  // Nós táteis em 3 camadas (Dum / Tak / Ka / Es) com onda de impacto e suporte a teclado
   steps.forEach((raw, idx) => {
     const tok = normalizeStroke(raw);
     const ang = (idx / n) * Math.PI * 2 - Math.PI / 2;
     const x = cx + Math.cos(ang) * rMain;
     const y = cy + Math.sin(ang) * rMain;
     const isAct = activeStep === idx;
-    const g = svgEl('g', { class: 'wheel-node is-' + tok.toLowerCase() + (isAct ? ' is-active' : ''), 'data-step-idx': idx });
+    const g = svgEl('g', {
+      class: 'wheel-node is-' + tok.toLowerCase() + (isAct ? ' is-active' : ''),
+      'data-step-idx': idx,
+      role: 'button',
+      tabindex: '0',
+      'aria-label': 'Step ' + (idx + 1) + ' ' + tok,
+      'transform-origin': x.toFixed(1) + 'px ' + y.toFixed(1) + 'px'
+    });
+
+    if (isAct && tok !== 'ES') {
+      g.append(svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 22, class: 'wheel-hit-ripple' }));
+    }
 
     if (tok === 'DUM') {
-      // Octógono facetado / medalhão de latão-rubi
-      g.append(svgEl('polygon', { points: regularPolyPoints(x, y, isAct ? 23 : 20, 8, 22.5), class: 'wheel-node-circle' }));
+      g.append(svgEl('polygon', { points: regularPolyPoints(x, y, isAct ? 24 : 20.5, 8, 22.5), class: 'wheel-node-circle' }));
       g.append(svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 15, class: 'wheel-node-inner' }));
+      g.append(svgEl('circle', { cx: (x - 5).toFixed(1), cy: (y - 6).toFixed(1), r: 3.2, class: 'wheel-node-glint' }));
     } else if (tok === 'KA') {
-      // Estrela/losango de madrepérola-ametista
-      g.append(svgEl('polygon', { points: starPolyPoints(x, y, isAct ? 18 : 15, isAct ? 10 : 8.5, 4, -90), class: 'wheel-node-circle' }));
+      g.append(svgEl('polygon', { points: starPolyPoints(x, y, isAct ? 19 : 15.5, isAct ? 10.5 : 8.8, 4, -90), class: 'wheel-node-circle' }));
     } else {
-      const rad = tok === 'TAK' ? (isAct ? 18 : 16) : (isAct ? 12 : 9.5);
+      const rad = tok === 'TAK' ? (isAct ? 19 : 16.5) : (isAct ? 12.5 : 9.8);
       g.append(svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: rad, class: 'wheel-node-circle' }));
+      if (tok === 'TAK') {
+        g.append(svgEl('circle', { cx: (x - 4.5).toFixed(1), cy: (y - 5).toFixed(1), r: 2.5, class: 'wheel-node-glint' }));
+      }
     }
 
     const txt = svgEl('text', { x: x.toFixed(1), y: (y + 4).toFixed(1), 'text-anchor': 'middle', class: 'wheel-node-label' });
     txt.textContent = tok === 'DUM' ? 'D' : tok === 'TAK' ? 'T' : tok === 'KA' ? 'K' : '·';
     g.append(txt);
     g.addEventListener('click', () => onToggleStep?.(idx));
+    g.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        onToggleStep?.(idx);
+      }
+    });
     svg.append(g);
   });
 
@@ -214,7 +281,7 @@ export function renderRhythmWheel360(host, { steps, activeStep, polySteps = [], 
       const isAct = activePolyStep === idx;
       svg.append(svgEl('circle', {
         cx: x.toFixed(1), cy: y.toFixed(1),
-        r: isAct ? 9.5 : 6.5,
+        r: isAct ? 10 : 6.8,
         class: 'wheel-poly-dot is-' + tok.toLowerCase() + (isAct ? ' is-active' : '')
       }));
     });

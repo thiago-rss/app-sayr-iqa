@@ -378,3 +378,119 @@ body[data-zen="true"] .wheel-stage-host { width: min(500px, 92vw); }
 [dir="rtl"] .help-shortcut-row {
   flex-direction: row-reverse;
 }
+
+/* === ONDA FIX-IQA: Palco Sem Caixa + Profundidade Escultórica & Animações na Roda 360° === */
+.wheel-stage-host {
+  width: min(432px, 92vw);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  filter: drop-shadow(0 26px 46px rgba(0, 0, 0, 0.36));
+}
+.wheel-stage-host::before,
+.wheel-stage-host::after {
+  display: none !important;
+  content: none !important;
+}
+.wheel-bezel-outer {
+  fill: none;
+  stroke-width: 1.8;
+}
+.wheel-bezel-inner {
+  fill: none;
+  stroke: var(--iqa-border);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+.wheel-compass-major {
+  stroke: var(--iqa-accent);
+  stroke-opacity: 0.62;
+  stroke-width: 1.5;
+}
+.wheel-compass-minor {
+  stroke: var(--iqa-border);
+  stroke-opacity: 0.5;
+  stroke-width: 0.9;
+}
+.wheel-ring-track {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.28);
+  stroke-width: 11;
+}
+:root[data-color-scheme="light"] .wheel-ring-track {
+  stroke: rgba(48, 30, 14, 0.08);
+}
+.wheel-hub-rim {
+  fill: none;
+  stroke: var(--iqa-accent);
+  stroke-opacity: 0.36;
+  stroke-width: 1.4;
+}
+.wheel-hub-plate {
+  stroke: var(--iqa-border);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32));
+}
+.wheel-hand {
+  stroke: var(--iqa-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--iqa-accent) 62%, transparent));
+}
+.wheel-hand-tip {
+  fill: #ffffff;
+  stroke: var(--iqa-accent);
+  stroke-width: 1.6;
+}
+.wheel-node {
+  cursor: pointer;
+  outline: none;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease;
+}
+.wheel-node:hover,
+.wheel-node:focus-visible {
+  transform: scale(1.13);
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--iqa-accent) 55%, transparent));
+}
+.wheel-node.is-active {
+  transform: scale(1.16);
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--iqa-accent) 72%, transparent));
+}
+.wheel-node-circle {
+  transition: fill 140ms ease, stroke 140ms ease, stroke-width 140ms ease;
+}
+.wheel-node-glint {
+  fill: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+}
+.wheel-hit-ripple {
+  fill: none;
+  stroke: var(--iqa-accent);
+  stroke-width: 2.2;
+  pointer-events: none;
+  animation: iqaBeatRipple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes iqaBeatRipple {
+  0% {
+    opacity: 0.92;
+    r: 18;
+    stroke-width: 2.8;
+  }
+  100% {
+    opacity: 0;
+    r: 42;
+    stroke-width: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel-node,
+  .wheel-node-circle {
+    transition: none;
+  }
+  .wheel-hit-ripple {
+    animation: none;
+    opacity: 0;
+  }
+}

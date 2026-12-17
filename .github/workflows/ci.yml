@@ -9,12 +9,19 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - name: Static & Unit Integrity Check
         run: npm run check
       - name: Chrome Headless E2E Smoke Test
-        run: npm run smoke
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)"
+          if [ -z "$CHROME_PATH" ]; then
+            echo "ERROR: Chrome/Chromium binary not found on runner" >&2
+            exit 1
+          fi
+          CHROME_BIN="$CHROME_PATH" npm run smoke

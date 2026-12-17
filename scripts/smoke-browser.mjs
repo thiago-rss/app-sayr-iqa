@@ -2,6 +2,7 @@
 // @ts-check
 import fs from 'node:fs';
 import os from 'node:os';
+import net from 'node:net';
 import path from 'node:path';
 import http from 'node:http';
 import assert from 'node:assert/strict';
@@ -21,15 +22,31 @@ const MIME = {
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_BIN,
+  process.env.CHROME_PATH,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/usr/bin/google-chrome',
-  '/usr/bin/chromium'
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser'
 ].filter(Boolean);
 
 const chromeBin = CHROME_CANDIDATES.find((p) => p && fs.existsSync(p));
 if (!chromeBin) {
   console.error('✕ Google Chrome/Chromium não encontrado.');
   process.exit(1);
+}
+
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on('error', reject);
+    srv.listen(0, '127.0.0.1', () => {
+      const addr = srv.address();
+      const p = typeof addr === 'object' && addr ? addr.port : 0;
+      srv.close(() => resolve(p));
+    });
+  });
 }
 
 const server = http.createServer((req, res) => {
@@ -46,35 +63,86 @@ const server = http.createServer((req, res) => {
 
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const { port } = /** @type {any} */ (server.address());
-const debugPort = 9320 + Math.floor(Math.random() * 400);
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sayr-iqa-e2e-'));
 
-const chrome = spawn(chromeBin, [
-  '--headless=new',
-  '--no-sandbox',
-  '--disable-gpu',
-  '--mute-audio',
-  '--remote-debugging-address=127.0.0.1',
-  '--remote-debugging-port=' + debugPort,
-  '--remote-allow-origins=*',
-  '--user-data-dir=' + userDataDir,
-  'about:blank'
-], { stdio: 'ignore' });
+async function launchChromeWithRetry(maxAttempts = 3) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const debugPort = await getFreePort();
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sayr-iqa-e2e-'));
+    let chromeStderr = '';
+    /** @type {{ code: number | null, signal: NodeJS.Signals | null } | null} */
+    let chromeExited = null;
+
+    const chrome = spawn(/** @type {string} */ (chromeBin), [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--disable-software-rasterizer',
+      '--disable-extensions',
+      '--disable-background-networking',
+      '--disable-sync',
+      '--disable-crash-reporter',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--mute-audio',
+      '--remote-debugging-address=127.0.0.1',
+      '--remote-debugging-port=' + debugPort,
+      '--remote-allow-origins=*',
+      '--user-data-dir=' + userDataDir,
+      'about:blank'
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+    chrome.stderr?.on('data', (chunk) => {
+      chromeStderr = (chromeStderr + String(chunk)).slice(-2000);
+    });
+    chrome.on('exit', (code, signal) => {
+      chromeExited = { code, signal };
+    });
+
+    try {
+      let wsUrl = '';
+      for (let i = 0; i < 150; i += 1) {
+        if (chromeExited) {
+          throw new Error(`Chrome encerrou prematuramente (code=${chromeExited.code}, signal=${chromeExited.signal}): ${chromeStderr.slice(-600)}`);
+        }
+        try {
+          const res = await fetch('http://127.0.0.1:' + debugPort + '/json/list');
+          if (res.ok) {
+            const list = await res.json();
+            const page = Array.isArray(list) ? list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl) : null;
+            if (page) { wsUrl = page.webSocketDebuggerUrl; break; }
+            if (Array.isArray(list) && list.length === 0 && i > 5) {
+              const created = await fetch('http://127.0.0.1:' + debugPort + '/json/new?about:blank', { method: 'PUT' }).catch(() => null);
+              if (created && created.ok) {
+                const target = await created.json();
+                if (target?.webSocketDebuggerUrl) { wsUrl = target.webSocketDebuggerUrl; break; }
+              }
+            }
+          }
+        } catch {}
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      assert.ok(wsUrl, `Chrome CDP não respondeu em 127.0.0.1:${debugPort}. stderr=${chromeStderr.slice(-600)}`);
+      return { chrome, userDataDir, wsUrl };
+    } catch (err) {
+      lastErr = err;
+      try { chrome.kill('SIGKILL'); } catch {}
+      try { fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch {}
+      if (attempt < maxAttempts) {
+        console.warn(`  ! Tentativa ${attempt}/${maxAttempts} de inicializar Chrome CDP falhou; tentando novamente...`);
+        await new Promise((r) => setTimeout(r, 800 * attempt));
+      }
+    }
+  }
+  throw lastErr;
+}
+
+const { chrome, userDataDir, wsUrl } = await launchChromeWithRetry(3);
 
 let ws = null;
 try {
-  let wsUrl = '';
-  for (let i = 0; i < 80; i += 1) {
-    try {
-      const res = await fetch('http://127.0.0.1:' + debugPort + '/json/list');
-      const list = await res.json();
-      const page = Array.isArray(list) ? list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl) : null;
-      if (page) { wsUrl = page.webSocketDebuggerUrl; break; }
-    } catch {}
-    await new Promise((r) => setTimeout(r, 150));
-  }
-  assert.ok(wsUrl, 'Chrome CDP não respondeu');
-
   ws = new WebSocket(wsUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
 
