@@ -1338,4 +1338,13 @@ state.themeId = savedTheme?.id || 'damascus_oud';
 applyHashIfPresent(window.location.hash);
 applyVisuals();
 hydrateControls();
+try {
+  const savedStageMode = window.localStorage?.getItem('sayr_iqa_stage_mode_v1');
+  if (savedStageMode === 'wheel') state.deckCollapsed = true;
+  else if (savedStageMode === 'matrix') {
+    state.deckCollapsed = false;
+    /** @type {HTMLButtonElement | null} */ (document.querySelector('[data-deck-tab="drums"]'))?.click();
+  }
+} catch {}
 renderAll();
+syncStageModeButtons();
