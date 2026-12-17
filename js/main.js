@@ -143,6 +143,20 @@ const syncBridge = createSayrSyncBridge({
       if (TAQSIM_MAQAM_PRESETS.some((m) => m.id === bare)) state.taqsimMaqamId = bare;
     }
     renderAll();
+  },
+  onTransportEvent(tr) {
+    if (!tr) return;
+    if (Number.isFinite(tr.bpm)) {
+      state.bpm = Math.max(40, Math.min(220, Math.round(tr.bpm)));
+      if (typeof engine?.setBpm === 'function') engine.setBpm(state.bpm);
+    }
+    if (tr.action === 'start' && typeof engine?.isPlaying === 'function' && !engine.isPlaying()) {
+      engine.start();
+      if (typeof ensureWheelRaf === 'function') ensureWheelRaf();
+    } else if (tr.action === 'stop' && typeof engine?.isPlaying === 'function' && engine.isPlaying()) {
+      engine.stop();
+    }
+    renderAll();
   }
 });
 initSayrTermPopover({ getLang: () => state.lang });
