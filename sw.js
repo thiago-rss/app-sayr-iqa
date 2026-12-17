@@ -41,7 +41,8 @@ const CORE_ASSETS = [
   './js/audio/sayrDspEngine.js',
   './js/audio/takeLabEngine.js',
   './js/audio/polyCqtEngine.js',
-  './js/ui/workbookExporter.js'
+  './js/ui/workbookExporter.js',
+  './js/ui/termPopover.js'
 ];
 self.addEventListener('install', (ev) => {
   ev.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS)));

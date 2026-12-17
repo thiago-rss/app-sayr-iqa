@@ -1,6 +1,7 @@
 // @ts-check
 import { THEMES, ARCHITECTURES, applyStudioThemeToDom, loadSavedThemePalette, saveThemePalette, normalizeShapeId } from './core/themes.js';
 import { createSayrSyncBridge } from './core/sayrSyncBridge.js';
+import { initSayrTermPopover } from './ui/termPopover.js';
 import { getIqaCopy, VALID_LANGS } from './core/iqaI18n.js';
 import { RHYTHM_CATALOG, CULTURAL_REGIONS, POLYRHYTHM_PRESETS, SCULPTURAL_FORMS, TAQSIM_MAQAM_PRESETS, getRhythmById, normalizeStroke } from './core/rhythmCatalog.js';
 import { RHYTHM_LESSONS, evaluateOnsetDeviation } from './core/rhythmLessons.js';
@@ -130,8 +131,20 @@ const syncBridge = createSayrSyncBridge({
     if (patch.lang) state.lang = patch.lang;
     applyVisuals();
     renderAll();
+  },
+  onPracticeSession(sess) {
+    if (Number.isFinite(sess.bpm)) {
+      state.bpm = Math.max(40, Math.min(220, Math.round(sess.bpm)));
+      if (typeof engine?.setBpm === 'function') engine.setBpm(state.bpm);
+    }
+    if (sess.entityId) {
+      const bare = String(sess.entityId).replace(/^maqam_/, '');
+      if (TAQSIM_MAQAM_PRESETS.some((m) => m.id === bare)) state.taqsimMaqamId = bare;
+    }
+    renderAll();
   }
 });
+initSayrTermPopover({ getLang: () => state.lang });
 
 function applyVisuals() {
   const th = applyStudioThemeToDom(state.themeId, state.archId);
