@@ -1,3 +1,4 @@
+import { applyRuntimeProfileToDom } from './ui/runtimeProfile.js';
 // @ts-check
 import { THEMES, ARCHITECTURES, applyStudioThemeToDom, loadSavedThemePalette, saveThemePalette, normalizeShapeId } from './core/themes.js';
 import { createSayrSyncBridge } from './core/sayrSyncBridge.js';
@@ -1395,3 +1396,5 @@ try {
 } catch {}
 renderAll();
 syncStageModeButtons();
+
+applyRuntimeProfileToDom();
