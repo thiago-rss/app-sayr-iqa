@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-iqa-v2.1.0';
+const CACHE_NAME = 'sayr-iqa-v2.2.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,9 @@ const CORE_ASSETS = [
   './js/core/iqaSessionCodec.js',
   './js/core/iqaSetlistStore.js',
   './js/core/iqaExporters.js',
+  './js/core/iqaWavExporter.js',
+  './js/audio/worklets/sayrSynthWorklet.js',
+  './js/audio/workletSynthBridge.js',
   './js/security/securityGuard.js',
   './js/audio/audioSignalChain.js',
   './js/audio/instrumentAudioRegistry.js',

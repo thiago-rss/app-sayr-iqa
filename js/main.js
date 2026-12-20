@@ -31,6 +31,7 @@ import { createQuickCommandPalette } from './ui/quickCommandPalette.js';
 import { createStudioHelpModal } from './ui/studioHelpModal.js';
 import { loadStageSetlist, addStageSetlistItem, removeStageSetlistItem } from './core/iqaSetlistStore.js';
 import { buildGrooveMidiBytes, serializeWheelSvg } from './core/iqaExporters.js';
+import { renderIqaCycleToWavBytes } from './core/iqaWavExporter.js';
 
 const STROKE_CYCLE = ['DUM', 'TAK', 'KA', 'ES'];
 
@@ -1269,6 +1270,17 @@ document.getElementById('btn-zen-sl-next')?.addEventListener('click', () => appl
 document.getElementById('btn-export-midi')?.addEventListener('click', () => {
   const bytes = buildGrooveMidiBytes({ steps: state.steps, bpm: state.bpm, drumMatrix: engine.getDrumMatrix(), repeats: 2 });
   downloadBlob(new Blob([bytes], { type: 'audio/midi' }), 'sayr-iqa-' + state.rhythmId + '.mid');
+});
+document.getElementById('btn-export-wav')?.addEventListener('click', () => {
+  const m = getActiveTaqsimMaqam();
+  const bytes = renderIqaCycleToWavBytes({
+    steps: state.steps,
+    bpm: state.bpm,
+    repeats: 2,
+    droneHz: m?.qararHz || 130.81,
+    includeDrone: engine.isDroneActive()
+  });
+  downloadBlob(new Blob([bytes], { type: 'audio/wav' }), 'sayr-iqa-' + state.rhythmId + '.wav');
 });
 document.getElementById('btn-export-svg')?.addEventListener('click', () => {
   const svg = document.querySelector('#wheel-host svg');
