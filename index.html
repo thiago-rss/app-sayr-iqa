@@ -80,7 +80,7 @@
             <div class="iqa-row">
               <button type="button" id="btn-copy-session" class="iqa-chip">Copiar #s=...</button>
               <button type="button" id="btn-export-pack" class="iqa-chip">Exportar .sayrpack</button>
-              <label class="iqa-chip" style="cursor:pointer">Importar<input type="file" id="inp-import-pack" accept=".sayrpack,.oudpack,.json" hidden /></label>
+              <label class="iqa-chip iqa-u-pointer">Importar<input type="file" id="inp-import-pack" accept=".sayrpack,.oudpack,.json" hidden /></label>
               <button type="button" id="btn-toggle-zen" class="iqa-chip">Modo Zen (F)</button>
               <button type="button" id="btn-toggle-colorblind" class="iqa-chip">Daltonismo: OFF</button>
               <button type="button" id="btn-open-help" class="iqa-chip">Manual, Glossário &amp; Atalhos (?)</button>
@@ -225,14 +225,14 @@
 
         <div class="deck-pane" data-deck-pane="builder" hidden>
           <h2 id="cycle-builder-heading" class="pane-title">Criador de Ciclos Próprios</h2>
-          <div class="iqa-row" style="margin-bottom:12px">
+          <div class="iqa-row iqa-u-mb-12">
             <button type="button" id="btn-add-step" class="iqa-btn">+ Passo</button>
             <button type="button" id="btn-rem-step" class="iqa-btn">- Passo</button>
             <input type="text" id="inp-cycle-name" class="iqa-input" placeholder="Nome do ciclo..." maxlength="40" />
             <button type="button" id="btn-save-cycle" class="iqa-btn is-primary">Salvar</button>
           </div>
           <div id="cycle-steps-row" class="iqa-row" dir="ltr"></div>
-          <div id="saved-cycles-list" class="iqa-row" style="margin-top:12px"></div>
+          <div id="saved-cycles-list" class="iqa-row iqa-u-mt-12"></div>
         </div>
 
         <div class="deck-pane" data-deck-pane="taqsim" hidden>
@@ -251,20 +251,20 @@
               <div class="onset-meter-track"><div class="onset-meter-center"></div><div id="onset-meter-pointer" class="onset-meter-pointer"></div></div>
               <span>LATE</span>
             </div>
-            <div id="call-resp-banner" class="onset-badge" style="margin-top:10px" hidden>Modo Ouça e Repita pronto</div>
+            <div id="call-resp-banner" class="onset-badge iqa-u-mt-10" hidden>Modo Ouça e Repita pronto</div>
           </div>
         </div>
 
         <div class="deck-pane" data-deck-pane="lessons" hidden>
           <h2 id="lessons-heading" class="pane-title">Lições &amp; Treinamento Percussivo</h2>
-          <div id="lesson-checkpoint-status" class="onset-badge" style="margin-bottom:12px" dir="ltr">Checkpoint ativo</div>
+          <div id="lesson-checkpoint-status" class="onset-badge iqa-u-mb-12" dir="ltr">Checkpoint ativo</div>
           <div id="lessons-grid" class="lessons-grid"></div>
         </div>
         <div class="deck-pane" data-deck-pane="stage" hidden>
           <div class="iqa-grid-2">
             <div class="sub-panel">
               <h2 class="pane-title">Setlist de Palco &amp; Pedal BT (PageUp / PageDown)</h2>
-              <div class="iqa-row" style="margin-bottom:10px">
+              <div class="iqa-row iqa-u-mb-10">
                 <input type="text" id="inp-setlist-title" class="iqa-input" placeholder="Título do número..." maxlength="48" />
                 <button type="button" id="btn-add-setlist" class="iqa-btn is-primary">+ Capturar Atual</button>
               </div>
@@ -272,7 +272,7 @@
             </div>
             <div class="sub-panel">
               <h2 class="pane-title">Exportadores &amp; Modo Professor ↔ Aluno (.sayrpack)</h2>
-              <div class="iqa-row" style="margin-bottom:10px">
+              <div class="iqa-row iqa-u-mb-10">
                 <button type="button" id="btn-export-midi" class="iqa-btn is-primary">Exportar Groove (.mid)</button>
                 <button type="button" id="btn-export-svg" class="iqa-btn">Prancha Roda (.svg)</button>
               </div>

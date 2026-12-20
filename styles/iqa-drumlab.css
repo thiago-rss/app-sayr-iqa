@@ -501,3 +501,10 @@ body[data-zen="true"] .wheel-stage-host { width: min(500px, 92vw); }
   text-underline-offset: 3px;
   cursor: help;
 }
+
+/* CSP-strict spacing & pointer utility classes (zero inline styles) */
+.iqa-u-pointer { cursor: pointer; }
+.iqa-u-mt-10 { margin-top: 10px; }
+.iqa-u-mt-12 { margin-top: 12px; }
+.iqa-u-mb-10 { margin-bottom: 10px; }
+.iqa-u-mb-12 { margin-bottom: 12px; }
