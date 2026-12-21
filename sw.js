@@ -25,6 +25,7 @@ const CORE_ASSETS = [
   './js/core/iqaWavExporter.js',
   './js/audio/worklets/sayrSynthWorklet.js',
   './js/audio/workletSynthBridge.js',
+  './js/audio/sayrWasmWorkletBridge.js',
   './js/security/securityGuard.js',
   './js/audio/audioSignalChain.js',
   './js/audio/instrumentAudioRegistry.js',
