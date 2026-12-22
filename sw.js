@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   './styles/iqa-drumlab.css',
   './styles/sayrInstrumentarium.css',
   './js/main.js',
+  './js/ui/sayrTrailBanner.js',
   './js/core/themes.js',
   './js/core/sayrSyncBridge.js',
   './js/core/iqaI18n.js',

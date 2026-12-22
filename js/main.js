@@ -1,3 +1,4 @@
+import { initSayrTrailBanner } from './ui/sayrTrailBanner.js';
 import { applyRuntimeProfileToDom } from './ui/runtimeProfile.js';
 // @ts-check
 import { THEMES, ARCHITECTURES, applyStudioThemeToDom, loadSavedThemePalette, saveThemePalette, normalizeShapeId } from './core/themes.js';
@@ -1424,3 +1425,5 @@ renderAll();
 syncStageModeButtons();
 
 applyRuntimeProfileToDom();
+
+initSayrTrailBanner({ studioId: 'iqa' });
